@@ -46,7 +46,7 @@ export function freshCertification() {
 }
 
 export function freshLanguage() {
-  return { id: uid(), name: '', level: 'Fluent', rating: 4 }
+  return { id: uid(), name: '', level: 'Fluent / Full Professional (C2)', rating: 4 }
 }
 
 export function freshAward() {
