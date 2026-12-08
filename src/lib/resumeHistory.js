@@ -1,3 +1,5 @@
+import { toast } from '../store/useUIStore'
+
 const HISTORY_STORAGE_KEY = 'ats_resume_history_v1'
 const ACTIVE_RESUME_ID_KEY = 'ats_active_resume_id_v1'
 
@@ -12,6 +14,18 @@ function safeParse(jsonString, fallback) {
   }
 }
 
+/** Write the history list; a full localStorage is reported instead of thrown. */
+function writeHistory(list) {
+  try {
+    window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list))
+    return true
+  } catch (err) {
+    console.warn('Failed to save resume history', err)
+    toast('Browser storage is full. Delete old resumes or use a smaller photo; changes are not being saved.', 'error')
+    return false
+  }
+}
+
 /**
  * Generates an automatic title from resume state data
  */
@@ -19,10 +33,21 @@ export function generateResumeTitle(data, defaultTitle = 'Untitled Resume') {
   const name = data?.basic?.fullName?.trim()
   const role = data?.basic?.jobTitle?.trim()
 
-  if (name && role) return `${name} - ${role}`
-  if (name) return `${name}'s Resume`
+  if (name) return name
   if (role) return `${role} Resume`
   return defaultTitle
+}
+
+const PLACEHOLDER_TITLES = ['Untitled Resume', 'Blank Resume', 'New Resume', 'Imported Resume']
+
+/** Follows name/role while the title is a placeholder or the one generated at the last save; a hand-typed title stays. */
+export function followResumeTitle(title, savedData, data) {
+  const placeholder = PLACEHOLDER_TITLES.includes(title)
+  const name = savedData?.basic?.fullName?.trim()
+  // Titles made by earlier versions count as generated too, so they switch to the plain name.
+  const generated = [generateResumeTitle(savedData, ''), `${name} - ${savedData?.basic?.jobTitle?.trim()}`, `${name}'s Resume`]
+  if (title && !placeholder && !generated.includes(title)) return title
+  return generateResumeTitle(data, placeholder ? title : 'Untitled Resume')
 }
 
 /**
@@ -90,8 +115,7 @@ export function saveResumeRecord(record) {
     nextHistory = [updatedRecord, ...history]
   }
 
-  window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(nextHistory))
-  return updatedRecord
+  return writeHistory(nextHistory) ? updatedRecord : null
 }
 
 /**
@@ -143,8 +167,7 @@ export function duplicateResumeRecord(id) {
     nextHistory.unshift(clonedRecord)
   }
 
-  window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(nextHistory))
-  return clonedRecord
+  return writeHistory(nextHistory) ? clonedRecord : null
 }
 
 /**
@@ -154,7 +177,7 @@ export function duplicateResumeRecord(id) {
 export function deleteResumeRecord(id) {
   const history = getResumeHistory()
   const nextHistory = history.filter((r) => r.id !== id)
-  window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(nextHistory))
+  writeHistory(nextHistory)
 
   let currentActive = getActiveResumeId()
   let nextActiveId = currentActive
