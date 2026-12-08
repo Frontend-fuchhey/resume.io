@@ -1,17 +1,8 @@
-/**
- * Strictly enforce export naming convention: `[User_Name]-resume.pdf`
- * Example:
- *   "David St. Peter" -> "David_St_Peter-resume.pdf"
- *   "Alex Morgan"     -> "Alex_Morgan-resume.pdf"
- *   ""                -> "Resume-resume.pdf"
- */
+/** PDF file name: the name written on the resume, e.g. "Sita Thapa.pdf". Any script is kept. */
 export function resumeFilename(fullName = '') {
-  let base = String(fullName || '')
+  const base = String(fullName || '')
+    .replace(/[^\p{L}\p{M}\p{N}\s'-]/gu, '') // dots, commas and symbols that file systems reject
+    .replace(/\s+/g, ' ')
     .trim()
-    .replace(/[^\w\s-]/g, '') // remove dots, commas, invalid filename symbols
-    .replace(/\s+/g, '_')     // replace spaces with underscores
-    .replace(/_+/g, '_')      // collapse multiple underscores
-    .replace(/^[_\s]+|[_\s]+$/g, '')
-  if (!base) base = 'Resume'
-  return `${base}-resume.pdf`
+  return `${base || 'Resume'}.pdf`
 }
