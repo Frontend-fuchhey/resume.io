@@ -54,5 +54,14 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // One visible keyboard focus ring for controls that do not set their own
+    ({ addBase }) =>
+      addBase({
+        'a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible, [role="button"]:focus-visible, input[type="range"]:focus-visible, input[type="checkbox"]:focus-visible': {
+          outline: '2px solid #FF5E1A',
+          outlineOffset: '2px',
+        },
+      }),
+  ],
 }
