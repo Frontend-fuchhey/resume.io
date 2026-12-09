@@ -144,52 +144,58 @@
     background: white !important;
   }
 
-  #root,
-  .h-screen,
-  .w-screen,
-  .min-h-screen {
-    height: auto !important;
-    width: 100% !important;
-    min-height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-    position: static !important;
-  }
-
-  /* Hide navigation, sidebar, design panel, and action buttons during print */
-  aside,
-  header:not(#resume-canvas header),
-  nav,
-  .no-print,
-  [data-html2canvas-ignore="true"],
-  button {
+  body:has(> #print-root) > :not(#print-root) {
     display: none !important;
   }
 
-  main,
-  .studio-grid,
-  .preview-scale-wrapper {
-    padding: 0 !important;
-    margin: 0 !important;
-    overflow: visible !important;
-    background: transparent !important;
-    transform: none !important;
-    width: 100% !important;
-    height: auto !important;
-    max-height: none !important;
+  #print-root {
+    display: block;
   }
 
-  #resume-canvas {
+  #print-root * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #print-root #resume-canvas {
     width: 100% !important;
-    max-width: 100% !important;
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-    box-shadow: none !important;
-    border: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
     border-radius: 0 !important;
-    transform: none !important;
-    margin: 0 auto !important;
-    page-break-after: auto;
+    box-shadow: none !important;
+  }
+
+  /* Repeats the template's own padding on every page */
+  #print-root #resume-canvas > * {
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Positioned text is painted last, which scrambles the PDF's text order for ATS readers */
+  #print-root span.relative {
+    position: static !important;
+  }
+
+  #print-root [data-placeholder]:empty,
+  #print-root a[href='#'] {
+    display: none !important;
+  }
+
+  /* Sections may split across pages; entries and bullets stay together */
+  #print-root section {
+    break-inside: auto !important;
+  }
+  /* heading, plus the empty divider line under it */
+  #print-root section > :first-child,
+  #print-root section > :empty {
+    break-after: avoid;
+  }
+  /* a heading wrapper must not split from its own underline bar */
+  #print-root section:not(.grid) > :first-child {
+    break-inside: avoid;
+  }
+  #print-root [class~='group/bullet'] {
+    break-inside: avoid;
   }
 }
