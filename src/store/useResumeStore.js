@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { createJSONStorage, persist } from 'zustand/middleware'
 import {
   blankResume,
   freshBasic,
@@ -28,8 +28,10 @@ import {
   createResumeRecord,
   getResumeById,
   generateResumeTitle,
+  followResumeTitle,
   getResumeHistory,
 } from '../lib/resumeHistory'
+import { TEMPLATE_BY_ID } from '../config/templates'
 
 let historyDebounceTimer = null
 function debouncedPushHistory(get) {
@@ -147,6 +149,7 @@ export const useResumeStore = create(
       newResume: (templateId = 'ats-studio') => {
         const blank = blankResume()
         blank.templateId = templateId
+        blank.formatting.accentColor = TEMPLATE_BY_ID[templateId]?.accent || blank.formatting.accentColor
         const record = createResumeRecord(blank, 'Untitled Resume')
         set({
           ...blank,
@@ -214,7 +217,9 @@ export const useResumeStore = create(
       // ---- formatting panel controls ----------------------------------
       setFormatting: (patch) => {
         get().pushHistory()
-        set((s) => ({ formatting: { ...(s.formatting || freshFormatting()), ...patch } }))
+        // A colour the user picked survives template switches.
+        const picked = patch.accentColor ? { accentCustom: true } : {}
+        set((s) => ({ formatting: { ...(s.formatting || freshFormatting()), ...patch, ...picked } }))
       },
 
       // ---- generic collections ----------------------------------------
@@ -285,10 +290,15 @@ export const useResumeStore = create(
         }))
       },
 
-      setBullets: (expId, bullets) =>
+      setBullets: (expId, bullets) => {
+        // Adding/removing a bullet is its own undo step; typing is grouped.
+        const count = get().experience.find((it) => it.id === expId)?.bullets?.length
+        if (bullets.length === count) debouncedPushHistory(get)
+        else get().pushHistory()
         set((s) => ({
           experience: s.experience.map((it) => (it.id === expId ? { ...it, bullets } : it)),
-        })),
+        }))
+      },
 
       updateBullet: (expId, index, text) => {
         debouncedPushHistory(get)
@@ -326,13 +336,17 @@ export const useResumeStore = create(
         set((s) => ({ skillGroups: s.skillGroups.filter((g) => g.id !== gid) }))
       },
 
-      renameSkillGroup: (gid, label) =>
-        set((s) => ({ skillGroups: s.skillGroups.map((g) => (g.id === gid ? { ...g, label } : g)) })),
+      renameSkillGroup: (gid, label) => {
+        debouncedPushHistory(get)
+        set((s) => ({ skillGroups: s.skillGroups.map((g) => (g.id === gid ? { ...g, label } : g)) }))
+      },
 
-      addSkill: (gid) =>
+      addSkill: (gid) => {
+        get().pushHistory()
         set((s) => ({
           skillGroups: s.skillGroups.map((g) => (g.id === gid ? { ...g, items: [...g.items, ''] } : g)),
-        })),
+        }))
+      },
 
       updateSkill: (gid, index, text) => {
         debouncedPushHistory(get)
