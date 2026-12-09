@@ -360,12 +360,14 @@ export const useResumeStore = create(
         }))
       },
 
-      removeSkill: (gid, index) =>
+      removeSkill: (gid, index) => {
+        get().pushHistory()
         set((s) => ({
           skillGroups: s.skillGroups.map((g) =>
             g.id === gid ? { ...g, items: g.items.filter((_, i) => i !== index) } : g
           ),
-        })),
+        }))
+      },
 
       // ---- section ordering ---------------------------------------------
       reorderSections: (nextOrder) => {
@@ -532,7 +534,15 @@ export const useResumeStore = create(
       },
 
       // ---- meta ---------------------------------------------------------
-      setTemplate: (templateId) => set({ templateId }),
+      setTemplate: (templateId) =>
+        set((s) => {
+          const formatting = s.formatting || freshFormatting()
+          const accent = TEMPLATE_BY_ID[templateId]?.accent
+          // Saves made before accentCustom existed: any non-default colour counts as picked.
+          const defaults = [TEMPLATE_BY_ID[s.templateId]?.accent, freshFormatting().accentColor]
+          if (!accent || formatting.accentCustom || !defaults.includes(formatting.accentColor)) return { templateId }
+          return { templateId, formatting: { ...formatting, accentColor: accent } }
+        }),
       toggleSection: (key) =>
         set((s) => ({ visibility: { ...s.visibility, [key]: !s.visibility[key] } })),
 
@@ -552,7 +562,13 @@ export const useResumeStore = create(
 
       loadSample: () => {
         const sample = sampleData()
-        const initial = { ...sample, sectionOrder: defaultSectionOrder(), sectionTitles: defaultSectionTitles() }
+        // Start from blank so nothing from the previous resume survives the set() merge.
+        const initial = {
+          ...blankResume(),
+          ...sample,
+          visibility: { ...blankVisibility(), ...sample.visibility },
+          formatting: { ...freshFormatting(), ...sample.formatting },
+        }
         const title = generateResumeTitle(initial, 'Sample Resume')
         const record = createResumeRecord(initial, title)
         set(() => ({
@@ -561,12 +577,25 @@ export const useResumeStore = create(
           resumeTitle: title,
           history: [],
           future: [],
+          activeItem: null,
         }))
         return record
       },
     }),
     {
       name: 'resume-io-studio-v2',
+      // A full localStorage must not throw out of every set().
+      storage: createJSONStorage(() => ({
+        getItem: (name) => localStorage.getItem(name),
+        setItem: (name, value) => {
+          try {
+            localStorage.setItem(name, value)
+          } catch (err) {
+            console.warn('Could not persist resume state', err)
+          }
+        },
+        removeItem: (name) => localStorage.removeItem(name),
+      })),
       partialize: (state) => {
         const { history, future, activeItem, isSaving, ...rest } = state
         return rest
@@ -589,7 +618,12 @@ export function syncResumeToStorage(state) {
   // Avoid creating records if completely empty blank initial mount
   if (!activeId && !hasResumeData(state)) return
 
-  const title = state.resumeTitle?.trim() || generateResumeTitle(snapshot)
+  const saved = activeId ? getResumeById(activeId) : null
+  const title = followResumeTitle(state.resumeTitle?.trim(), saved?.data, snapshot)
+  // Not when flushing a resume that is being switched away from.
+  if (activeId && title !== state.resumeTitle && useResumeStore.getState().activeResumeId === state.activeResumeId) {
+    useResumeStore.setState({ resumeTitle: title })
+  }
 
   if (!activeId) {
     const newRec = createResumeRecord(snapshot, title)
@@ -629,6 +663,14 @@ useResumeStore.subscribe((state, prevState) => {
   // Only auto-save if meaningful resume content changed
   if (state.isSaving !== prevState.isSaving) return
 
+  // Switching resumes inside the debounce window: save the one being left first.
+  if (debounceTimer && state.activeResumeId !== prevState.activeResumeId) {
+    clearTimeout(debounceTimer)
+    debounceTimer = null
+    // getResumeById: a just-deleted resume must not be written back.
+    if (prevState.activeResumeId && getResumeById(prevState.activeResumeId)) syncResumeToStorage(prevState)
+  }
+
   // Check if core data or title changed
   const dataChanged =
     state.basic !== prevState.basic ||
@@ -639,6 +681,10 @@ useResumeStore.subscribe((state, prevState) => {
     state.hobbies !== prevState.hobbies ||
     state.projects !== prevState.projects ||
     state.certifications !== prevState.certifications ||
+    state.languages !== prevState.languages ||
+    state.awards !== prevState.awards ||
+    state.references !== prevState.references ||
+    state.customSections !== prevState.customSections ||
     state.visibility !== prevState.visibility ||
     state.sectionOrder !== prevState.sectionOrder ||
     state.sectionTitles !== prevState.sectionTitles ||
@@ -650,6 +696,7 @@ useResumeStore.subscribe((state, prevState) => {
 
   if (debounceTimer) clearTimeout(debounceTimer)
   debounceTimer = setTimeout(() => {
+    debounceTimer = null
     const currentState = useResumeStore.getState()
     syncResumeToStorage(currentState)
     useResumeStore.setState({ isSaving: false, lastSavedAt: Date.now() })
