@@ -668,6 +668,106 @@ function customSection(title, lines) {
  *  3. Known sections fill their editor fields; anything else becomes a Custom Section.
  *  Text that does not fit a field is kept, never discarded.
  */
+export function parseResumeText(rawText) {
+  const resume = blankResume()
+  if (!rawText || typeof rawText !== 'string') return resume
+  resume.basic = freshBasic()
+  // Only show a references line if the document had one.
+  resume.references.text = ''
 
-export function parseResumeText() { return blankResume() }
-export async function parseResumeFile(file) { return parseResumeText(await extractTextFromPdf(file)) }
+  const allLines = rawText
+    .replace(/\u00a0/g, ' ')
+    .replace(/^([ \t]*[•●▪◦‣\uF0B7])[ \t]*\r?\n/gm, '$1 ')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => !/^(?:page\s+\d+(?:\s+of\s+\d+)?|\d{1,2})$/i.test(l))
+
+  const header = []
+  const sections = []
+  let section = null
+  allLines.forEach((line, i) => {
+    const heading = matchHeading(line)
+    if (heading && isSectionStart(heading, line, section?.key, allLines.slice(i + 1).find(Boolean) || '')) {
+      section = { key: heading.key, title: heading.title, lines: heading.rest ? [heading.rest] : [] }
+      sections.push(section)
+    } else {
+      ;(section ? section.lines : header).push(line)
+    }
+  })
+
+  const leftovers = parseHeader(header, resume)
+  const summary = []
+  const custom = []
+
+  for (const { key, title, lines } of sections) {
+    if (!lines.some(Boolean)) continue
+    if (key === 'summary') {
+      summary.push(mergeWrapped(lines).reduce((text, l) => (l.bullet ? `${text}\n• ${l.text}` : `${text} ${l.text}`), '').trim())
+      continue
+    }
+    if (key === 'contact') {
+      const spare = parseHeader(lines, resume)
+      if (spare.length) custom.push(customSection(title, spare))
+      continue
+    }
+    if (key === 'references' && lines.filter(Boolean).every((l) => /available\s+(?:up)?on\s+request/i.test(l))) {
+      resume.references.text = lines.filter(Boolean).join(' ')
+      resume.references.print = true
+      continue
+    }
+    const [field, map] = MAPPERS[key] || []
+    const mapped = map?.(lines) || []
+    if (mapped.length) resume[field].push(...mapped)
+    else custom.push(customSection(title, lines))
+  }
+
+  // Email / LinkedIn outside the header block (footer, sidebar), but never a referee's.
+  const own = [header, ...sections.filter((s) => s.key !== 'references').map((s) => s.lines)].flat().join('\n')
+  resume.basic.email ||= own.match(EMAIL_RE)?.[0] || ''
+  resume.basic.linkedin ||= own.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[\w-]+/i)?.[0] || ''
+
+  if (leftovers.length) {
+    if (leftovers.some((l) => l.split(/\s+/).length >= 8)) summary.unshift(leftovers.join(' '))
+    else custom.unshift(customSection('Additional Information', leftovers))
+  }
+  resume.basic.summary = summary.join('\n')
+  resume.customSections = custom
+
+  return resume
+}
+
+/**
+ * Universal file parser: detects file type (.pdf or .docx), extracts text,
+ * and parses into ResumeState into structured sections.
+ */
+export async function parseResumeFile(file) {
+  if (!file) throw new Error('No file provided')
+
+  const fileName = file.name || ''
+  const isPdf = /\.pdf$/i.test(fileName) || file.type === 'application/pdf'
+  const isDocx = /\.docx$/i.test(fileName) || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+
+  if (!isPdf && !isDocx) {
+    throw new Error('Unsupported file format. Please upload a .pdf or .docx resume file.')
+  }
+
+  let rawText = ''
+  if (isPdf) {
+    rawText = await extractTextFromPdf(file)
+  } else {
+    rawText = await extractTextFromDocx(file)
+  }
+
+  if (!rawText || rawText.trim().length === 0) {
+    throw new Error('Could not extract text from the document. Ensure the file contains selectable text (not scanned images).')
+  }
+
+  const structuredResume = parseResumeText(rawText)
+  const defaultTitle = fileName.replace(/\.(pdf|docx)$/i, '') || 'Imported CV'
+
+  return {
+    rawText,
+    resumeData: structuredResume,
+    suggestedTitle: defaultTitle,
+  }
+}
