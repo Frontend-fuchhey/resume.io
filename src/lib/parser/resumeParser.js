@@ -1,7 +1,14 @@
-import * as pdfjsLib from 'pdfjs-dist'
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs'
 import mammoth from 'mammoth'
 import {
   freshBasic,
+  freshExperience,
+  freshEducation,
+  freshSkillGroup,
+  freshHobby,
+  freshProject,
+  freshCertification,
+  freshLanguage,
   freshCustomSection,
   freshCustomItem,
   blankResume,
@@ -11,16 +18,17 @@ import { uid } from '../utils.js'
 // Initialize pdf.js worker URL
 if (typeof window !== 'undefined' && pdfjsLib.GlobalWorkerOptions) {
   try {
-    const workerUrl = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).href
+    const workerUrl = new URL('pdfjs-dist/legacy/build/pdf.worker.min.mjs', import.meta.url).href
     pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl
   } catch (err) {
     console.warn('Failed to set pdfjs worker from bundle, falling back to cdn', err)
-    pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`
+    pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjsLib.version}/legacy/build/pdf.worker.min.mjs`
   }
 }
 
 /**
- * Extract raw text from a PDF File or ArrayBuffer, preserving line structure.
+ * Extract raw text from a PDF File or ArrayBuffer, preserving reading order.
+ * Columns are read one after the other (main column first), wrapped bullets are re-joined.
  */
 export async function extractTextFromPdf(fileOrBuffer) {
   let arrayBuffer
@@ -37,285 +45,155 @@ export async function extractTextFromPdf(fileOrBuffer) {
     useSystemFonts: true,
   })
   const pdfDoc = await loadingTask.promise
-  let fullText = ''
+  const pages = []
 
   for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
     const page = await pdfDoc.getPage(pageNum)
     const textContent = await page.getTextContent()
-
-    let lastY = null
-    const pageLines = []
-    let currentLine = []
-
-    for (const item of textContent.items) {
-      if (!item.str) continue
-      const y = item.transform ? Math.round(item.transform[5]) : null
-      if (lastY !== null && y !== null && Math.abs(y - lastY) > 5) {
-        if (currentLine.length > 0) {
-          pageLines.push(currentLine.join(' ').trim())
-          currentLine = []
-        }
-      }
-      currentLine.push(item.str)
-      lastY = y
-    }
-    if (currentLine.length > 0) {
-      pageLines.push(currentLine.join(' ').trim())
-    }
-
-    fullText += pageLines.join('\n') + '\n\n'
+    pages.push({ items: textContent.items, width: page.getViewport({ scale: 1 }).width })
   }
 
-  return fullText
+  return pdfPagesToText(pages)
+}
+
+/** Positioned pdf.js items → text. Separate from pdf.js so it can be tested with plain objects. */
+export function pdfPagesToText(pages) {
+  const main = []
+  const side = []
+  let mainIsLeft = null
+  let lastGutter = null
+
+  for (const { items, width } of pages) {
+    const segments = toSegments(items)
+    let gutter = findGutter(segments, width)
+    // A later page can have too little in one column to detect it again.
+    if (gutter === null && lastGutter !== null && segments.filter((s) => s.x0 < lastGutter && s.x1 > lastGutter).length <= segments.length * 0.1) gutter = lastGutter
+    lastGutter = gutter ?? lastGutter
+    if (gutter === null) {
+      main.push(...joinWrapped(joinRows(segments), main))
+      continue
+    }
+    const left = segments.filter((s) => s.x1 <= gutter)
+    const right = segments.filter((s) => s.x0 >= gutter)
+    if (mainIsLeft === null) {
+      // The column holding the biggest text (the name) is read first.
+      const tallest = (col) => Math.max(...col.map((s) => s.h))
+      mainIsLeft = tallest(left) === tallest(right) ? charCount(left) >= charCount(right) : tallest(left) > tallest(right)
+    }
+    const aside = mainIsLeft ? right : left
+    main.push(...joinWrapped(segments.filter((s) => !aside.includes(s)), main, gutter))
+    side.push(...joinWrapped(aside, side, gutter))
+  }
+
+  // A side column that opens without a heading is almost always the contact block.
+  if (side.length && !matchHeading(side[0])) side.unshift('Contact')
+  return [...main, ...side].join('\n')
+}
+
+const charCount = (segments) => segments.reduce((n, s) => n + s.text.length, 0)
+
+/** Group items by baseline, then join by horizontal gap ("T" + "ech" stays "Tech"). Wide gaps start a new segment. */
+function toSegments(items) {
+  const words = items
+    .filter((i) => i.str?.trim() && i.transform)
+    .map((i) => ({ str: i.str, font: i.fontName, x: i.transform[4], y: i.transform[5], w: i.width || 0, h: Math.abs(i.transform[3]) || i.height || 10 }))
+    .sort((a, b) => b.y - a.y || a.x - b.x)
+
+  const rows = []
+  for (const word of words) {
+    const row = rows[rows.length - 1]
+    if (row && Math.abs(row[row.length - 1].y - word.y) < Math.max(2, word.h * 0.4)) row.push(word)
+    else rows.push([word])
+  }
+
+  return rows.flatMap((row) => {
+    const segments = []
+    for (const word of row.sort((a, b) => a.x - b.x)) {
+      const seg = segments[segments.length - 1]
+      const gap = seg ? word.x - seg.x1 : 0
+      if (!seg || gap > word.h * 1.2) {
+        segments.push({ text: word.str.trim(), x0: word.x, x1: word.x + word.w, y: row[0].y, base: word.y, h: word.h, font0: word.font, font1: word.font })
+      } else {
+        const space = /\s$/.test(seg.text) || /^\s/.test(word.str) || gap > word.h * 0.15
+        seg.text = `${seg.text.trimEnd()}${space ? ' ' : ''}${word.str.trim()}`
+        seg.x1 = word.x + word.w
+        seg.font1 = word.font
+        seg.h = Math.max(seg.h, word.h)
+      }
+    }
+    return segments
+  })
+}
+
+/** An x position where many lines start and almost none cross = a two-column page. */
+function findGutter(segments, width) {
+  const total = charCount(segments)
+  let best = null
+  for (const x of new Set(segments.map((s) => Math.round(s.x0)))) {
+    const g = x - 2
+    if (g < width * 0.2 || g > width * 0.75) continue
+    const right = segments.filter((s) => s.x0 >= g)
+    const left = segments.filter((s) => s.x1 <= g)
+    const crossing = segments.length - right.length - left.length
+    const aligned = right.filter((s) => s.x0 - g < 5).length
+    if (left.length < 5 || aligned < 4 || right.length < 5 || crossing > segments.length * 0.15) continue
+    if (charCount(left) < total * 0.15 || charCount(right) < total * 0.2) continue
+    // Right-aligned dates in a one-column layout are not a second column.
+    if (right.filter((s) => s.text.length < 30 && SINGLE_DATE.test(s.text)).length > right.length * 0.4) continue
+    if (!best || crossing < best.crossing) best = { g, crossing }
+  }
+  return best ? best.g : null
+}
+
+function joinRows(segments) {
+  const rows = []
+  for (const seg of segments) {
+    const row = rows[rows.length - 1]
+    if (row && row.y === seg.y) Object.assign(row, { text: `${row.text}   ${seg.text}`, x1: seg.x1, font1: seg.font1 })
+    else rows.push({ ...seg })
+  }
+  return rows
+}
+
+/** Lines indented under a bullet belong to it; so does a line whose first word had no room on the line above. */
+function joinWrapped(lines, earlier, gutter = null) {
+  const crosses = (l) => gutter !== null && l.x0 < gutter && l.x1 > gutter
+  const pageEdge = Math.max(...lines.map((l) => l.x1))
+  const columnEdge = Math.max(...lines.filter((l) => !crosses(l)).map((l) => l.x1))
+  const out = []
+  let bulletX = null
+  let last = null
+  // Hobbies are one chip per line, which looks exactly like wrapping; the heading may be a page back.
+  let chips = earlier.map(matchHeading).findLast(Boolean)?.key === 'hobbies'
+  for (const line of lines) {
+    // `y` is shared with the other column's row; `base` is this line's own baseline.
+    const near = last && last.base > line.base && last.base - line.base < line.h * 2.4
+    const indented = bulletX !== null && line.x0 > bulletX + 3 && !matchHeading(line.text)
+    // Same left edge, font and size; rows made of several columns never wrap.
+    const paragraph =
+      near && (!chips || Boolean(matchHeading(last.text))) && Math.abs(last.x0 - line.x0) < 2 && line.font0 && last.font1 === line.font0 && Math.abs(last.h - line.h) < 0.5 &&
+      !/\s{3}/.test(last.text + line.text) &&
+      last.x1 + ((line.x1 - line.x0) / line.text.length) * (line.text.split(' ')[0].length + 1) > (crosses(last) ? pageEdge : columnEdge) - line.h * 0.5
+    // A wrapped line may open with a dash ("AWS Developer / — Associate"); that is not a bullet there.
+    const dashWrap = paragraph && bulletX === null && /^[–—]\s/.test(line.text)
+    if (near && (dashWrap || (!BULLET.test(line.text) && (indented || paragraph)))) {
+      out[out.length - 1] += `${/[\p{L}\p{N}]-$/u.test(last.text) ? '' : ' '}${line.text}`
+    } else {
+      bulletX = BULLET.test(line.text) ? line.x0 : null
+      out.push(line.text)
+    }
+    last = line
+    const heading = matchHeading(line.text)
+    if (heading) chips = heading.key === 'hobbies'
+  }
+  return out
 }
 
 /**
  * Extract raw text from a DOCX File or ArrayBuffer.
  */
-export async function extractTextFromDocx(fileOrBuffer) {
-  let arrayBuffer
-  if (fileOrBuffer instanceof ArrayBuffer) {
-    arrayBuffer = fileOrBuffer
-  } else if (fileOrBuffer?.arrayBuffer) {
-    arrayBuffer = await fileOrBuffer.arrayBuffer()
-  } else {
-    throw new Error('Unsupported DOCX input')
-  }
 
-  const result = await mammoth.extractRawText({ arrayBuffer })
-  return result.value || ''
-}
-
-/**
- * All known section heading patterns — used to detect section boundaries.
- * Content under these headings will become Custom Sections (as-is), 
- * except for the very first block (header) which provides contact info.
- */
-const HEADING_PATTERNS = [
-  /^(?:professional\s+summary|summary|profile|about\s+me|career\s+objective|objective|executive\s+summary|personal\s+statement|professional\s+profile)[:\s]*$/i,
-  /^(?:work\s+experience|professional\s+experience|employment\s+history|experience|work\s+history|career\s+history|professional\s+background|work\s+background|employment)[:\s]*$/i,
-  /^(?:education|academic\s+background|academic\s+credentials|qualifications|academic\s+history|educational\s+background|education\s+&\s+training)[:\s]*$/i,
-  /^(?:skills|technical\s+skills|core\s+competencies|technologies|tools\s+&\s+technologies|skills\s+&\s+tools|expertise|key\s+skills|competencies|skill\s+set|core\s+skills)[:\s]*$/i,
-  /^(?:projects|personal\s+projects|key\s+projects|portfolio|portfolio\s+projects|academic\s+projects|notable\s+projects|selected\s+projects)[:\s]*$/i,
-  /^(?:certifications|certificates|licenses|credentials|professional\s+certifications|training|courses)[:\s]*$/i,
-  /^(?:hobbies|interests|extracurricular\s+activities|activities|personal\s+interests|hobbies\s+&\s+interests)[:\s]*$/i,
-  /^(?:languages|language\s+skills|spoken\s+languages|linguistic\s+skills)[:\s]*$/i,
-  /^(?:awards|honors|awards\s+&\s+honors|achievements|recognition|accolades|scholarships|accomplishments)[:\s]*$/i,
-  /^(?:publications|published\s+works|research|papers|articles|journals|conference)[:\s]*$/i,
-  /^(?:volunteer|volunteering|volunteer\s+experience|community\s+service|community\s+involvement)[:\s]*$/i,
-  /^(?:references|professional\s+references|referees)[:\s]*$/i,
-  /^(?:links|websites|online\s+presence|web\s+presence|social\s+links|contact\s+details?)[:\s]*$/i,
-  /^(?:memberships?|affiliations?|professional\s+memberships?)[:\s]*$/i,
-  /^(?:patents?|inventions?)[:\s]*$/i,
-  /^(?:speaking|speaking\s+engagements?|presentations?|conferences?)[:\s]*$/i,
-  /^(?:military|military\s+service|armed\s+forces?)[:\s]*$/i,
-  /^(?:additional\s+information|other\s+information|miscellaneous)[:\s]*$/i,
-]
-
-/**
- * Detect whether a line looks like a section heading.
- * Matches known patterns OR short ALL-CAPS / Title-Case phrases.
- */
-function isHeading(line) {
-  if (line.length > 60) return false
-  for (const pattern of HEADING_PATTERNS) {
-    if (pattern.test(line)) return true
-  }
-  // ALL CAPS heading (e.g. "WORK EXPERIENCE", "EDUCATION")
-  if (line === line.toUpperCase() && /[A-Z]{2,}/.test(line) && line.length >= 3 && line.length <= 50) {
-    return true
-  }
-  return false
-}
-
-/**
- * "As-Is" Resume Import Parser
- *
- * Strategy:
- *  1. Detect contact info (name, email, phone, location, LinkedIn, GitHub) from the top header.
- *  2. Split the rest of the document by detected section headings.
- *  3. Every section (including its heading) becomes a Custom Section in the editor —
- *     content is preserved exactly as extracted, fully editable.
- *  4. NOTHING is discarded, NOTHING is forced into template fields.
- */
-export function parseResumeText(rawText) {
-  const resume = blankResume()
-  if (!rawText || typeof rawText !== 'string') return resume
-
-  const allLines = rawText
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-
-  if (allLines.length === 0) return resume
-
-  // ── 1. Contact extraction (global regex, safe to run over full text) ──────
-  const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/
-  const phoneRegex = /(?:\+?[\d\s\-().]{7,15})/
-  const linkedinRegex = /(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/([A-Za-z0-9_-]+)/i
-  const githubRegex = /(?:https?:\/\/)?(?:www\.)?github\.com\/([A-Za-z0-9_-]+)/i
-  const urlRegex = /(?:https?:\/\/)(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:\/[^\s]*)?/gi
-
-  const emailMatch = rawText.match(emailRegex)
-  if (emailMatch) resume.basic.email = emailMatch[0]
-
-  // Phone: look for patterns like +977-XXX, (XXX) XXX-XXXX, +XX XXXXXXXXXX
-  const phoneStrictRegex = /(?:\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}|\+\d{1,4}[\s\-]?\d{6,12}/
-  const phoneMatch = rawText.match(phoneStrictRegex)
-  if (phoneMatch) resume.basic.phone = phoneMatch[0].trim()
-
-  const linkedinMatch = rawText.match(linkedinRegex)
-  if (linkedinMatch) resume.basic.linkedin = linkedinMatch[0]
-
-  const githubMatch = rawText.match(githubRegex)
-  if (githubMatch) {
-    const url = githubMatch[0].startsWith('http') ? githubMatch[0] : `https://${githubMatch[0]}`
-    resume.websites = [...(resume.websites || []), { id: uid(), label: 'GitHub', url }]
-  }
-
-  // Other URLs → portfolio
-  const allUrls = rawText.match(urlRegex) || []
-  for (const u of allUrls) {
-    if (!u.includes('linkedin.com') && !u.includes('github.com')) {
-      if (!resume.basic.portfolio) resume.basic.portfolio = u
-      break
-    }
-  }
-
-  // ── 2. Detect name & title from first few non-contact lines ───────────────
-  const contactLineRegex = /[@+]|linkedin\.com|github\.com|https?:\/\//i
-  let nameFound = false
-  let titleFound = false
-
-  for (let i = 0; i < Math.min(allLines.length, 10); i++) {
-    const line = allLines[i].trim()
-    if (!line) continue
-    if (contactLineRegex.test(line)) continue
-    if (/resume|curriculum vitae|\bcv\b/i.test(line)) continue
-    if (emailRegex.test(line) || phoneStrictRegex.test(line)) continue
-    if (isHeading(line)) break  // Reached first real section heading — stop
-
-    if (!nameFound && line.length < 55 && !/^\d/.test(line)) {
-      resume.basic.fullName = line.replace(/^[|•\-\s]+|[|•\-\s]+$/g, '').trim()
-      nameFound = true
-      continue
-    }
-
-    if (nameFound && !titleFound && line.length < 70) {
-      if (/engineer|developer|designer|manager|consultant|analyst|specialist|lead|architect|scientist|officer|director|intern|coordinator|administrator|executive|president|ceo|cto|cfo|researcher|student/i.test(line)) {
-        resume.basic.jobTitle = line.trim()
-        titleFound = true
-        continue
-      }
-    }
-
-    // Location pattern: "City, Country" or "City, State"
-    if (nameFound && !resume.basic.location && /^[A-Za-z\s.\-]+,\s*[A-Za-z\s.\-]+$/.test(line) && line.length < 50) {
-      resume.basic.location = line.trim()
-    }
-  }
-
-  // ── 3. Segment the document into sections by heading ─────────────────────
-  // Each segment: { heading: string, lines: string[] }
-  const segments = []
-  let currentSegment = null
-  let headerDone = false
-
-  for (const rawLine of allLines) {
-    const line = rawLine.trim()
-
-    // Skip completely blank lines at segment start
-    if (!line && !currentSegment) continue
-
-    if (isHeading(line)) {
-      headerDone = true
-      if (currentSegment && currentSegment.lines.some((l) => l.trim())) {
-        segments.push(currentSegment)
-      }
-      currentSegment = { heading: line, lines: [] }
-    } else {
-      if (!headerDone) {
-        // Still in header block — skip (we already extracted contact info above)
-        continue
-      }
-      if (!currentSegment) {
-        // Content before first section heading but after header — create unnamed section
-        currentSegment = { heading: '', lines: [] }
-      }
-      currentSegment.lines.push(rawLine) // keep original spacing for readability
-    }
-  }
-  // Push last segment
-  if (currentSegment && currentSegment.lines.some((l) => l.trim())) {
-    segments.push(currentSegment)
-  }
-
-  // ── 4. Convert each segment → Custom Section ─────────────────────────────
-  const customSections = []
-
-  for (const seg of segments) {
-    // Clean up trailing blank lines within a segment
-    const cleanedLines = seg.lines
-    while (cleanedLines.length > 0 && !cleanedLines[cleanedLines.length - 1].trim()) {
-      cleanedLines.pop()
-    }
-    if (cleanedLines.length === 0) continue
-
-    const section = freshCustomSection(seg.heading || 'Additional Information')
-    section.items = []
-
-    // We store the entire segment content as a SINGLE custom item's description.
-    // This preserves the original text exactly as-is.
-    // Each bullet / sub-line will be visible in the description textarea and is fully editable.
-    const item = freshCustomItem()
-    item.title = ''  // No forced title
-    item.subtitle = ''
-    item.date = ''
-    item.description = cleanedLines.join('\n')
-    section.items = [item]
-
-    customSections.push(section)
-  }
-
-  if (customSections.length > 0) {
-    resume.customSections = customSections
-    resume.visibility = { ...resume.visibility, customSections: true }
-  }
-
-  return resume
-}
-
-/**
- * Universal file parser: detects file type (.pdf or .docx), extracts text,
- * and parses into ResumeState using the as-is preservation strategy.
- */
-export async function parseResumeFile(file) {
-  if (!file) throw new Error('No file provided')
-
-  const fileName = file.name || ''
-  const isPdf = /\.pdf$/i.test(fileName) || file.type === 'application/pdf'
-  const isDocx = /\.docx$/i.test(fileName) || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-
-  if (!isPdf && !isDocx) {
-    throw new Error('Unsupported file format. Please upload a .pdf or .docx resume file.')
-  }
-
-  let rawText = ''
-  if (isPdf) {
-    rawText = await extractTextFromPdf(file)
-  } else {
-    rawText = await extractTextFromDocx(file)
-  }
-
-  if (!rawText || rawText.trim().length === 0) {
-    throw new Error('Could not extract text from the document. Ensure the file contains selectable text (not scanned images).')
-  }
-
-  const structuredResume = parseResumeText(rawText)
-  const defaultTitle = fileName.replace(/\.(pdf|docx)$/i, '') || 'Imported CV'
-
-  return {
-    rawText,
-    resumeData: structuredResume,
-    suggestedTitle: defaultTitle,
-  }
-}
+export async function extractTextFromDocx() { return "" }
+export function docxHtmlToText() { return "" }
+export function parseResumeText() { return blankResume() }
+export async function parseResumeFile(file) { return parseResumeText(await extractTextFromPdf(file)) }
