@@ -192,8 +192,94 @@ function joinWrapped(lines, earlier, gutter = null) {
 /**
  * Extract raw text from a DOCX File or ArrayBuffer.
  */
+export async function extractTextFromDocx(fileOrBuffer) {
+  let arrayBuffer
+  if (fileOrBuffer instanceof ArrayBuffer) {
+    arrayBuffer = fileOrBuffer
+  } else if (fileOrBuffer?.arrayBuffer) {
+    arrayBuffer = await fileOrBuffer.arrayBuffer()
+  } else {
+    throw new Error('Unsupported DOCX input')
+  }
 
-export async function extractTextFromDocx() { return "" }
-export function docxHtmlToText() { return "" }
+  // HTML rather than raw text: raw text drops the list markers.
+  const result = await mammoth.convertToHtml({ arrayBuffer })
+  return docxHtmlToText(result.value || '')
+}
+
+export function docxHtmlToText(html) {
+  return html
+    .replace(/<li[^>]*>/g, '\n• ')
+    .replace(/<\/t[dh]>/g, '\t')
+    .replace(/<br\s*\/?>|<\/(?:p|h\d|li|tr|ul|ol|table)>/g, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/[ \t]*\n\s*/g, '\n')
+    .trim()
+}
+
+/* ---------- headings ---------- */
+
+const HEADINGS = Object.entries({
+  summary: '(?:professional |executive |career |profile )?summary|(?:professional )?profile|about(?: me)?|(?:career )?objective|personal statement',
+  experience: '(?:work |professional |relevant |internship )?experience|(?:employment|work|career) history|(?:professional|work) background|employment|internships?',
+  education: 'education|academic (?:background|credentials|history|qualifications)|educational background|qualifications',
+  skills: '(?:technical |key |core |soft )?skills|(?:core )?competencies|technologies|tools|(?:areas of )?expertise|skill set|abilities',
+  projects: '(?:personal |key |portfolio |academic |notable |selected )?projects|portfolio',
+  certifications: '(?:professional )?certifications?|certificates|licenses?|credentials|training|courses',
+  hobbies: 'hobbies|(?:personal )?interests|(?:extracurricular )?activities',
+  languages: '(?:spoken )?languages|(?:language|linguistic) skills',
+  awards: 'awards|honou?rs|achievements|recognition|accolades|scholarships|accomplishments',
+  references: '(?:professional )?references|referees',
+  contact: 'links|websites|(?:online|web) presence|social links|contact(?: details?| information| info)?',
+  other: 'publications|published works|research|papers|articles|journals|volunteer(?:ing| experience| work)?|community (?:service|involvement)|(?:professional )?memberships?|affiliations?|patents?|inventions?|speaking(?: engagements?)?|presentations?|conferences?|military(?: service)?|armed forces?|(?:additional|other) information|miscellaneous',
+}).map(([key, pattern]) => [key, new RegExp(`^(?:${pattern})$`, 'i')])
+
+const headingKey = (phrase) => HEADINGS.find(([, re]) => re.test(phrase))?.[0]
+
+/** Known heading phrases only; capitals alone never make a heading (names, "AWS", "GOOGLE LLC"). */
+function matchHeading(line) {
+  let title = line
+  let rest = ''
+  const inline = line.match(/^([^:]{3,40}):\s*(\S.*)$/)
+  if (inline) {
+    title = inline[1]
+    rest = inline[2]
+  }
+  // "• Research" is a list item; "— Projects —" is a decorated heading.
+  if (/^[•●▪‣◦·*-]\s/.test(title) && !/[•●▪‣◦·*-]$/.test(title)) return null
+  title = title.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N})]+$/gu, '')
+  if (!title || title.length > 50) return null
+
+  let key = headingKey(title)
+  if (!key) {
+    // "Experience & Achievements", "Education and Certifications"
+    const parts = title.split(/\s*(?:&|\/|\band\b)\s*/i)
+    if (parts.length > 1 && parts.every((p) => headingKey(p) || /^(?:platforms|frameworks|libraries)$/i.test(p))) {
+      key = headingKey(parts[0])
+    }
+  }
+  return key ? { key, title, rest } : null
+}
+
+const SPOKEN = /\b(?:english|nepali|hindi|spanish|french|german|chinese|mandarin|cantonese|japanese|korean|arabic|portuguese|russian|italian|dutch|bengali|urdu|tamil|telugu|marathi|punjabi|gujarati|maithili|newari|turkish|vietnamese|thai|swahili|polish|swedish|greek|hebrew|persian|indonesian|malay|native|fluent|bilingual|mother tongue)\b/i
+
+/** A heading word is not always a heading: "Technologies: React" under a job, "Languages: Go" under skills. */
+function isSectionStart(heading, line, current, nextLine) {
+  const { key, rest } = heading
+  if (key === 'skills' && current === 'skills') return false // "Soft Skills" there is a category
+  if (key === 'languages' && (rest || current === 'skills') && !SPOKEN.test(rest || nextLine)) return false
+  if (current === 'experience' && /^(?:achievements|accomplishments|technologies|tools)\s*:$/i.test(line)) return false
+  if (!rest) return true
+  if (URL_RE.test(rest)) return false
+  if (key === 'skills') return /skills|competencies/i.test(heading.title)
+  return ['summary', 'languages', 'hobbies', 'certifications', 'awards', 'references'].includes(key)
+}
+
+
 export function parseResumeText() { return blankResume() }
 export async function parseResumeFile(file) { return parseResumeText(await extractTextFromPdf(file)) }
