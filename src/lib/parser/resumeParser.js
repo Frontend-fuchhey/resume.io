@@ -280,6 +280,146 @@ function isSectionStart(heading, line, current, nextLine) {
   return ['summary', 'languages', 'hobbies', 'certifications', 'awards', 'references'].includes(key)
 }
 
+/* ---------- line helpers ---------- */
+
+const BULLET = /^(?:[•●▪■◦‣⁃∙○►▸»✓✔➤➢❖◆▶\uF0B7\uF0A7]\s*|[·*\-–—]\s+|\d{1,2}[.)]\s+)/
+const stripBullet = (line) => line.replace(BULLET, '')
+const trimSeparators = (text) => text.replace(/^[\s|•·,;:–—-]+|[\s|•·,;:–—(-]+$/g, '')
+// Comma/pipe/bullet separated list; commas inside "(EC2, S3)" do not split.
+const splitList = (text) =>
+  text
+    .split(/(?:[,;|•·●▪]|\t|\s{3,})(?![^()]*\))/)
+    .map((s) => s.trim().replace(/\.$/, ''))
+    .filter(Boolean)
+
+/** Join hard-wrapped lines: a lowercase start, or a previous line ending mid-phrase. */
+function mergeWrapped(lines) {
+  const out = []
+  for (const line of lines) {
+    if (!line) continue
+    const prev = out[out.length - 1]
+    const wrapped =
+      prev && !BULLET.test(line) && (/^[\p{Ll}%]/u.test(line) || /(?:[,&\-–]|\b(?:and|or|the|of|to|with|for|in|a|an|by|on))$/.test(prev.text))
+    if (wrapped) prev.text += /\p{L}-$/u.test(prev.text) ? line : ` ${line}`
+    else out.push({ text: stripBullet(line), bullet: BULLET.test(line) })
+  }
+  return out
+}
+
+const asText = (lines) => mergeWrapped(lines).map((l) => (l.bullet ? `• ${l.text}` : l.text)).join('\n')
+
+/* ---------- contact + header ---------- */
+
+const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/
+// Bare domains need a lowercase TLD so "ASP.NET" or "B.Com" are not links.
+const URL_RE = /(?:[Hh]ttps?:\/\/|www\.)[^\s|,;]+|\b(?:[\w-]+\.)+(?:com|dev|io|net|org|me|co|app|in|np|xyz|design|tech|ai)\b(?:\/[^\s|,;]*)?/
+const TITLE = /\b(?:engineer|developer|designer|manager|consultant|analyst|specialist|lead|architect|scientist|officer|director|intern|internship|coordinator|administrator|executive|president|ceo|cto|cfo|researcher|student|nurse|teacher|accountant|technician|assistant|associate|writer|editor|marketer|strategist|founder|head|supervisor|representative|advisor|planner|recruiter|therapist|pharmacist|lecturer|professor|trainee|freelancer|programmer|photographer|chef|driver|instructor|tutor|trainer|cashier|clerk|receptionist)s?\b/i
+const PLACE = /^\p{Lu}[\p{L} .'-]*,\s*\p{Lu}[\p{L} .'-]*(?:\s+\d[\d-]{3,9})?(?:\s*\(remote\))?$/iu
+const ORG = /\b(?:inc|llc|ltd|corp|corporation|co|company|labs?|group|pvt|gmbh|technologies|solutions|studios?|university|college|agency|bank)\b/i
+const isLocation = (s) => /^\(?remote\)?$/i.test(s) || (PLACE.test(s) && !ORG.test(s) && !TITLE.test(s))
+
+function isPhone(text) {
+  const digits = text.replace(/\D/g, '').length
+  return /^\+?[\d\s().\/-]{7,22}$/.test(text) && digits >= 7 && digits <= 15 && !/^(?:19|20)\d\d\s*[-/]\s*(?:19|20)\d\d$/.test(text)
+}
+
+/** Move email / links / phone out of one header segment into the resume; returns what is left. */
+function takeContact(segment, resume) {
+  const { basic } = resume
+  // A sentence is not a contact field; cutting "booking.com" out of it would mangle it.
+  if (segment.split(/\s+/).length > 12) return segment
+  const spare = []
+  let text = segment.replace(/(^|\s)(?:e-?mail|phone|mobile|tel|telephone|cell|contact(?: no\.?)?|ph|portfolio|website|web|linkedin|github)\s*:/gi, '$1')
+
+  const email = text.match(EMAIL_RE)?.[0]
+  if (email) {
+    if (!basic.email) basic.email = email
+    else if (basic.email !== email) spare.push(email)
+    text = text.replace(email, ' ')
+  }
+
+  let url
+  while ((url = text.match(URL_RE)?.[0])) {
+    text = text.replace(url, ' ')
+    const clean = url.replace(/[.)\]]+$/, '')
+    if (/linkedin\.com/i.test(clean) && !basic.linkedin) basic.linkedin = clean
+    else if (/github\.com/i.test(clean)) resume.websites.push({ id: uid(), label: 'GitHub', url: /^http/i.test(clean) ? clean : `https://${clean}` })
+    else if (!basic.portfolio) basic.portfolio = clean
+    else resume.websites.push({ id: uid(), label: 'Website', url: clean })
+  }
+
+  const phone = text
+    .replace(/^[^\p{L}\p{N}+(]+/u, '')
+    .replace(/^(?:phone|mobile|tel|cell)\b\.?|\((?:mobile|cell|home|work|whatsapp)\)/gi, '')
+    .trim()
+  if (!basic.phone && isPhone(phone)) {
+    basic.phone = phone
+    text = ''
+  }
+
+  text = trimSeparators(text.trim())
+  if (/^(?:e-?mail|phone|mobile|tel|contact|linkedin|github|portfolio|website|web|links?)$/i.test(text)) text = ''
+  if (/[\p{L}\p{N}]/u.test(text)) spare.push(text)
+  return spare.join(' ')
+}
+
+function parseHeader(lines, resume) {
+  const { basic } = resume
+  const leftovers = []
+  lines.filter(Boolean).forEach((line, lineNo) => {
+    let titleHere = false
+    const spare = []
+    for (const segment of line.split(/\s*[|•·●▪◦♦◆]\s*|\t+|\s{3,}/).filter(Boolean)) {
+      const address = /^(?:address|location)\s*:\s*/i
+      if (address.test(segment) && !basic.location) {
+        basic.location = segment.replace(address, '')
+        continue
+      }
+      let left = takeContact(segment, resume)
+      if (!left || /^(?:resume|résumé|curriculum vitae|cv)$/i.test(left)) continue
+
+      if (!basic.fullName && lineNo < 5) {
+        // "John Smith - Software Engineer"
+        const [name, title] = left.split(/\s+[–—-]\s+/)
+        if (name.length < 55 && /^\p{L}/u.test(name) && !/[\d:@]/.test(name) && name.split(/\s+/).length <= 5) {
+          basic.fullName = name.replace(/\s+/g, ' ')
+          if (!title) continue
+          left = title
+        }
+      }
+      const looksLikeTitle = left.length < 70 && left.split(/\s+/).length <= 9 && !/[.!?]$/.test(left) && !/^(?:i|i'm|a|an|the|my)\b/i.test(left) && TITLE.test(left)
+      if (looksLikeTitle && (!basic.jobTitle || titleHere)) {
+        basic.jobTitle = basic.jobTitle ? `${basic.jobTitle} | ${left}` : left
+        titleHere = true
+      } else if (!basic.location && (PLACE.test(left) || /^remote$/i.test(left))) {
+        basic.location = left
+      } else {
+        spare.push(left)
+      }
+    }
+    if (spare.length) leftovers.push(spare.join(' | '))
+  })
+  return leftovers
+}
+
+/* ---------- dates ---------- */
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+const MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?'
+const YEAR = '(?:19|20)\\d{2}'
+const DATE = `(?:\\b${MONTH}\\s*,?\\s*'?${YEAR}|\\b(?:0?[1-9]|1[0-2])[/.]${YEAR}|\\b${YEAR}-(?:0[1-9]|1[0-2])(?!\\d)|\\b(?:spring|summer|fall|autumn|winter)\\s+${YEAR}|\\b${YEAR}\\b)`
+const RANGE = new RegExp(`\\(?(${DATE})\\s*(?:[-–—]+|\\bto\\b|\\buntil\\b)\\s*(${DATE}|present\\b|current\\b|now\\b|ongoing\\b|till\\s+date\\b)\\)?`, 'i')
+const SINGLE_DATE = new RegExp(`\\(?(?:(?:expected|class of)\\s*:?\\s*)?${DATE}\\)?`, 'i')
+
+/** "Mar 2021" / "03/2021" → "2021-03", "2021" → "2021"; '' when it cannot be stored as a date. */
+function toIso(text) {
+  const year = text.match(/(?:19|20)\d{2}/)?.[0]
+  if (!year || /spring|summer|fall|autumn|winter/i.test(text)) return ''
+  const named = MONTHS.indexOf(text.slice(0, 3).toLowerCase()) + 1
+  const month = named || Number(text.match(/^(\d{1,2})[/.]/)?.[1] || text.match(/-(\d\d)$/)?.[1] || 0)
+  return month ? `${year}-${String(month).padStart(2, '0')}` : year
+}
+
 
 export function parseResumeText() { return blankResume() }
 export async function parseResumeFile(file) { return parseResumeText(await extractTextFromPdf(file)) }
