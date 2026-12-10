@@ -420,6 +420,254 @@ function toIso(text) {
   return month ? `${year}-${String(month).padStart(2, '0')}` : year
 }
 
+/* ---------- section mappers ---------- */
+
+/** "Company, City, ST" / "Role, Company" → separate parts. */
+function splitCommas(part) {
+  const bits = part.split(/,\s*/)
+  if (bits.length < 2) return [part]
+  if (TITLE.test(bits[0])) return [bits[0], ...splitCommas(bits.slice(1).join(', '))]
+  if (bits.length >= 3) return [bits.slice(0, -2).join(', '), bits.slice(-2).join(', ')]
+  return [part]
+}
+
+const headerParts = (text) =>
+  text
+    .split(/\s*[|•·]\s*|\s+[–—-]\s+|\s+(?:at|@)\s+|\t+|\s{3,}/)
+    .map(trimSeparators)
+    .filter(Boolean)
+    .flatMap(splitCommas)
+
+/** Each date-range line anchors one position; the role/company lines sit around it. */
+function parseExperience(lines) {
+  const rows = lines.filter(Boolean)
+  const isDateLine = (l) => !BULLET.test(l) && RANGE.test(l) && !/\.$/.test(l) && l.replace(RANGE, '').trim().length <= 90
+  const isHeaderLine = (l) => l !== undefined && !BULLET.test(l) && !RANGE.test(l) && l.length <= 80 && !/[.!?;,:]$/.test(l) && /^[\p{Lu}\p{N}("]/u.test(l)
+
+  const entries = []
+  let used = -1
+  rows.forEach((line, i) => {
+    if (!isDateLine(line)) return
+    const range = line.match(RANGE)
+    const rest = trimSeparators(line.replace(RANGE, '   ').trim())
+    let want = Math.max(0, 2 - headerParts(rest).filter((p) => !isLocation(p)).length)
+    let start = i
+    while (want > 0 && start - 1 > used && isHeaderLine(rows[start - 1])) {
+      start--
+      want--
+    }
+    let end = i
+    while (want > 0 && isHeaderLine(rows[end + 1]) && rows[end + 1].length <= 60) {
+      end++
+      want--
+    }
+    // "Role, Company | dates" with the location on its own line below.
+    if (rows[end + 1] && !BULLET.test(rows[end + 1]) && isLocation(rows[end + 1])) end++
+    used = end
+    entries.push({ start, end, range, header: [...rows.slice(start, i), rest, ...rows.slice(i + 1, end + 1)] })
+  })
+
+  return entries.map((entry, n) => {
+    const parts = entry.header.flatMap(headerParts)
+    const take = (test) => {
+      const i = parts.findIndex(test)
+      return i < 0 ? '' : parts.splice(i, 1)[0]
+    }
+    let role = take((p) => TITLE.test(p) && !isLocation(p))
+    const location = take(isLocation)
+    if (!role) role = take((p) => !ORG.test(p))
+    const company = parts.join(' · ')
+
+    const [, from, to] = entry.range
+    const current = /present|current|now|ongoing|till/i.test(to)
+    const startDate = toIso(from)
+    const endDate = current ? '' : toIso(to)
+
+    // Anything before the first position stays with it rather than being dropped.
+    const body = [...(n === 0 ? rows.slice(0, entry.start) : []), ...rows.slice(entry.end + 1, entries[n + 1]?.start)]
+    const bullets = mergeWrapped(body).map((l) => l.text)
+
+    return {
+      ...freshExperience(),
+      role,
+      company,
+      location,
+      startDate,
+      endDate,
+      current,
+      dateStr: startDate && (current || endDate) ? '' : trimSeparators(entry.range[0]).replace(/\)$/, ''),
+      bullets: bullets.length ? bullets : [''],
+    }
+  })
+}
+
+const DEGREE = /\b(?:bachelor|master|doctorate|doctor of|associate|diploma|degree|ph\.?d|mba|bba|bbs|bca|mca|b\.?sc|m\.?sc|b\.?tech|m\.?tech|llb|llm|mbbs|higher secondary|a[- ]levels?)|\b[bm]\.\s?(?:s|a|e|com|ed|eng)\b\.?|\+2/i
+const DEGREE_ABBR = /\b(?:BS|BA|BE|MS|BIT|SLC|SEE)\b/
+const SCHOOL = /\b(?:university|college|school|institute|academy|polytechnic|campus|vidyalaya)\b/i
+const FOCUS = /\b(?:c?gpa|grade|percentage|honou?rs|distinction|cum laude|dean|minor|major|coursework|thesis|division)|\d%/i
+const isDegree = (s) => DEGREE.test(s) || (s.length > 2 && DEGREE_ABBR.test(s))
+
+function parseEducation(lines) {
+  const entries = []
+  let cur = null
+  let blank = false
+  let recognised = false
+  const add = (key, value) => {
+    cur[key] = cur[key] ? `${cur[key]}, ${value}` : value
+  }
+
+  for (const raw of lines) {
+    if (!raw) {
+      blank = true
+      continue
+    }
+    let line = stripBullet(raw).replace(/\b(?:graduation|graduated)(?: year)?\s*:\s*/i, '')
+    const date = (line.match(RANGE) || line.match(SINGLE_DATE))?.[0]
+    if (date) line = line.replace(date, '   ')
+    const parts = line
+      .split(/\s*[|•·]\s*|\s+[–—-]\s+|,\s+|\t+|\s{3,}/)
+      .map(trimSeparators)
+      .filter(Boolean)
+    const hasDegree = parts.some(isDegree)
+    const hasSchool = parts.some((p) => SCHOOL.test(p) && !isDegree(p))
+    recognised ||= Boolean(date) || hasDegree || hasSchool
+
+    if (!cur || (hasDegree && cur.degree) || (hasSchool && cur.school) || (blank && cur.degree && cur.school)) {
+      cur = { ...freshEducation(), degExtra: [], extra: [] }
+      entries.push(cur)
+    }
+    blank = false
+    if (date) add('gradYear', trimSeparators(date).replace(/^\(|\)$/g, ''))
+    for (const part of parts) {
+      if (isDegree(part)) add('degree', part)
+      else if (FOCUS.test(part)) add('focus', part)
+      else if (SCHOOL.test(part) || hasSchool) add('school', part)
+      else (hasDegree ? cur.degExtra : cur.extra).push(part)
+    }
+  }
+
+  // Short unknown lines ("MIT") are still a school; prose is not an entry.
+  if (!recognised && lines.some((l) => l.length > 80)) return []
+  return entries.map(({ degExtra, extra, ...entry }) => {
+    if (!entry.school) entry.school = degExtra.pop() || extra.shift() || ''
+    entry.degree = [entry.degree, ...degExtra].filter(Boolean).join(', ')
+    entry.focus = [entry.focus, ...extra].filter(Boolean).join(', ')
+    return entry
+  })
+}
+
+const SKILL_CATEGORY = /^(?:(?:programming )?languages|frameworks?(?: (?:&|and) libraries)?|libraries|tools(?: (?:&|and) \w+)?|databases?|platforms?|technologies|(?:soft|technical|other) skills|other|cloud|devops|frontend|backend)$/i
+
+function parseSkills(lines) {
+  const groups = []
+  let group = null
+  const open = (label) => {
+    group = { ...freshSkillGroup(), label }
+    groups.push(group)
+  }
+  for (const raw of lines.filter(Boolean)) {
+    const line = stripBullet(raw)
+    const labelled = line.match(/^([^:,]{2,40}):\s*(.*)$/)
+    if (labelled) open(labelled[1].trim())
+    else if (SKILL_CATEGORY.test(line)) {
+      open(line)
+      continue
+    }
+    const items = splitList(labelled ? labelled[2] : line)
+    // The PDF export hides unlabelled groups, so the default group needs a name.
+    if (!group && items.length) open('Skills')
+    group?.items.push(...items)
+  }
+  return groups
+}
+
+const LEVELS = [
+  [/native|bilingual|mother/i, 'Native / Bilingual', 5],
+  [/fluent|full professional|c2/i, 'Fluent / Full Professional (C2)', 4],
+  [/advanced|professional|proficient|c1/i, 'Advanced / Professional Working (C1)', 3],
+  [/intermediate|conversational|limited|b[12]/i, 'Intermediate (B1/B2)', 2],
+  [/beginner|basic|elementary|a[12]/i, 'Beginner / Elementary (A1/A2)', 1],
+]
+
+function parseLanguages(lines) {
+  return lines.flatMap((l) => splitList(stripBullet(l))).map((item) => {
+    const [, name, a, b, c] = item.match(/^(.*?)\s*(?:\((.*)\)|[:–—]\s*(.*)|\s-\s*(.*))?$/)
+    const known = LEVELS.find(([re]) => re.test(a || b || c || ''))
+    const base = freshLanguage()
+    return known ? { ...base, name, level: known[1], rating: known[2] } : { ...base, name: item }
+  })
+}
+
+function parseProjects(lines) {
+  const projects = []
+  let cur = null
+  const open = (title, link = '') => {
+    cur = { ...freshProject(), link, lines: [] }
+    const [name, ...stack] = title.split(/\s*\|\s*/)
+    cur.title = cur.name = name
+    cur.techStack = stack.join(', ')
+    projects.push(cur)
+  }
+  for (const raw of lines.filter(Boolean)) {
+    const bullet = BULLET.test(raw)
+    const line = stripBullet(raw)
+    const tech = line.match(/^(?:tech(?:nologies|nology| stack)?|stack|built with|tools)(?: used)?\s*:\s*(.+)$/i)
+    const url = line.match(URL_RE)?.[0]?.replace(/[.)\]]+$/, '') || ''
+    const bare = trimSeparators((url ? line.replace(url, '') : line).replace(/\(\s*\)/, '').trim())
+    const linkOnly = url && /^(?:(?:live|demo|link|url|github|repo|source|website)\b[\s:]*)*$/i.test(bare)
+
+    if (cur && linkOnly && !cur.link) cur.link = url
+    else if (cur && tech) cur.techStack = tech[1]
+    else if (!bullet && !linkOnly && (!cur || (cur.lines.length && line.length <= 80 && !/[.,;]$/.test(line) && /^[\p{Lu}\p{N}]/u.test(line)))) open(bare, url)
+    else {
+      if (!cur) open('')
+      cur.lines.push(raw)
+    }
+  }
+  return projects.map(({ lines: body, ...project }) => ({ ...project, description: asText(body) }))
+}
+
+function parseCertifications(lines) {
+  const entries = []
+  // Stacked layouts print "Issuer · Year" (or the year alone) under the name.
+  for (const { text } of mergeWrapped(lines)) {
+    const prev = entries[entries.length - 1]
+    if (prev && !/(?:19|20)\d{2}/.test(prev) && /^(?:[^·|]+·\s*)?(?:[A-Z][a-z]{2,8}\.? )?(?:19|20)\d{2}$/.test(text)) entries[entries.length - 1] += ` | ${text}`
+    else entries.push(text)
+  }
+  return entries.map((text) => {
+    const year = text.match(/(?:\b[A-Z][a-z]{2,8}\.?\s+)?\b(?:19|20)\d{2}\b/)?.[0] || ''
+    const rest = text.replace(year, '').replace(/\(\s*\)/, '')
+    const split = (re) => rest.split(re).map(trimSeparators).filter(Boolean)
+    // "·" / "|" separate fields, leaving a dash inside the name alone; without them a dash or comma does.
+    let fields = split(/\s*[|·]\s*/)
+    if (fields.length < 2) fields = split(/,\s+|\s+[–—-]\s+|\s*[|·]\s*/)
+    const [name = '', ...issuer] = fields
+    return { ...freshCertification(), name, issuer: issuer.join(', '), year }
+  })
+}
+
+const MAPPERS = {
+  experience: ['experience', parseExperience],
+  education: ['education', parseEducation],
+  skills: ['skillGroups', parseSkills],
+  projects: ['projects', parseProjects],
+  certifications: ['certifications', parseCertifications],
+  languages: ['languages', parseLanguages],
+  hobbies: ['hobbies', (lines) => lines.flatMap((l) => splitList(stripBullet(l))).map((name) => ({ ...freshHobby(), name }))],
+}
+
+function customSection(title, lines) {
+  return { ...freshCustomSection(title), items: [{ ...freshCustomItem(), description: asText(lines) }] }
+}
+
+/**
+ * Resume text → ResumeState.
+ *  1. Split into the header block and sections at known headings.
+ *  2. Contact details, name and title come from the header.
+ *  3. Known sections fill their editor fields; anything else becomes a Custom Section.
+ *  Text that does not fit a field is kept, never discarded.
+ */
 
 export function parseResumeText() { return blankResume() }
 export async function parseResumeFile(file) { return parseResumeText(await extractTextFromPdf(file)) }
