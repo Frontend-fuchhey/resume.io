@@ -74,7 +74,7 @@ export function Chip({ children, className, onRemove, accent }) {
         <button
           type="button"
           onClick={onRemove}
-          className="-mr-1 inline-flex h-3.5 w-3.5 items-center justify-center rounded-full text-[#B5AFA6] hover:text-rose-500"
+          className="-mr-1 inline-flex h-3.5 w-3.5 items-center justify-center rounded-full text-[#8C857B] hover:text-rose-500"
           aria-label="Remove tag"
         >
           <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -116,7 +116,7 @@ export function ArrowButton({ children, onClick, disabled, title }) {
       onClick={onClick}
       disabled={disabled}
       title={title}
-      className="rounded p-1 text-[#B5AFA6] hover:bg-[#F5F2EC] hover:text-[#1A1A1A] disabled:opacity-20 transition-colors"
+      className="rounded p-1 text-[#8C857B] hover:bg-[#F5F2EC] hover:text-[#1A1A1A] disabled:opacity-20 transition-colors"
     >
       {children}
     </button>
