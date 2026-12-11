@@ -1,16 +1,10 @@
-export function Brand({ size = 32, withText = true, textClass = '' }) {
+export function Brand({ size = 36, withText = true, textClass = '' }) {
   return (
-    <span className="inline-flex select-none items-center gap-2.5">
-      <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
-        <rect width="64" height="64" rx="16" fill="#FF5E1A" />
-        <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5" />
-        <text x="32" y="44" fontFamily="'Poppins', sans-serif" fontSize="34" fontWeight="700" fill="#fff" textAnchor="middle">
-          R
-        </text>
-      </svg>
+    <span className="inline-flex select-none items-center gap-2">
+      <img src="/logo.svg" width={size} height={size} alt={withText ? '' : 'ResumeWave'} className="shrink-0" />
       {withText && (
-        <span className={`text-[16px] font-bold tracking-tight text-[#1A1A1A] ${textClass}`}>
-          resume<span className="text-[#FF5E1A]">.io</span>
+        <span className={`text-[19px] font-bold tracking-tight text-charcoal ${textClass}`}>
+          Resume <span className="font-display font-normal text-studioOrange">Wave</span>
         </span>
       )}
     </span>
