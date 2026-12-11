@@ -33,7 +33,7 @@ export function ConfirmDelete({ onConfirm, label = 'Remove', className }) {
         'inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-[11px] font-semibold transition-colors',
         armed
           ? 'bg-rose-500 text-white shadow-xs'
-          : 'text-[#B5AFA6] hover:bg-rose-50 hover:text-rose-600',
+          : 'text-[#8C857B] hover:bg-rose-50 hover:text-rose-600',
         className
       )}
     >
