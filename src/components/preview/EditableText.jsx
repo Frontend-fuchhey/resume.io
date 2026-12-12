@@ -33,30 +33,32 @@ export function EditableText({
 }) {
   const ref = useRef(null)
   const [isFocused, setIsFocused] = useState(false)
+  // innerText applies CSS text-transform, which would save uppercased fields as ALL-CAPS
+  const textProp = multiline ? 'innerText' : 'textContent'
 
   // Initialize and sync external value changes into DOM only if not actively focused
   useLayoutEffect(() => {
     if (ref.current && !isFocused) {
-      const currentText = ref.current.innerText || ''
+      const currentText = ref.current[textProp] || ''
       const targetText = value || ''
       if (currentText !== targetText) {
-        ref.current.innerText = targetText
+        ref.current[textProp] = targetText
       }
     }
-  }, [value, isFocused])
+  }, [value, isFocused, textProp])
 
   const handleInput = (e) => {
     if (onChange) {
-      const text = e.currentTarget.innerText
+      const text = e.currentTarget[textProp]
       onChange(text)
     }
   }
 
   const handleBlur = (e) => {
     setIsFocused(false)
-    const text = e.currentTarget.innerText.trim()
+    const text = e.currentTarget[textProp].trim()
     if (!text && ref.current) {
-      ref.current.innerText = ''
+      ref.current[textProp] = ''
     }
     if (text !== (value || '').trim() && onChange) {
       onChange(text)
@@ -83,7 +85,7 @@ export function EditableText({
     const clean = multiline ? text : text.replace(/[\r\n]+/g, ' ')
     document.execCommand('insertText', false, clean)
     if (onChange && ref.current) {
-      onChange(ref.current.innerText)
+      onChange(ref.current[textProp])
     }
   }
 
@@ -100,12 +102,34 @@ export function EditableText({
       onKeyDown={handleKeyDown}
       onPaste={handlePaste}
       data-placeholder={placeholder}
+      data-html2canvas-ignore={skipPrint(value)}
       className={`relative inline-block cursor-text rounded px-1 -mx-1 transition-all select-text min-h-[1.2em] min-w-[2ch]
         hover:outline hover:outline-1 hover:outline-[#FF5E1A]/40 hover:bg-[#FF5E1A]/[0.03]
         focus:outline-none focus:ring-2 focus:ring-[#FF5E1A]/50 focus:bg-[#FF5E1A]/[0.04]
         ${isEmpty ? 'text-[#9E988E] italic' : ''}
         ${className}`}
       style={style}
+    />
+  )
+}
+
+/** One field of a list entry (language, award, reference), saved straight to the store. */
+export function ItemText({ list, item, field, ...rest }) {
+  const save = (v) => {
+    const store = useResumeStore.getState()
+    if (list === 'references') store.updateReference(item.id, { [field]: v })
+    else store.updateItem(list, item.id, { [field]: v })
+  }
+  return <EditableText value={item[field]} onChange={save} {...rest} />
+}
+
+/** The "available upon request" line. */
+export function ReferencesText({ references }) {
+  return (
+    <EditableText
+      value={references.text}
+      onChange={(text) => useResumeStore.getState().updateReferencesConfig({ text })}
+      placeholder="References available upon request"
     />
   )
 }
