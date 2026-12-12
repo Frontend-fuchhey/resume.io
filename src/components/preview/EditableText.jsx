@@ -1,4 +1,21 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { useResumeStore } from '../../store/useResumeStore'
+
+/** Ignore-attribute for wrappers (icons, labels, headings) whose text is all blank, so they never print. */
+export function skipPrint(...values) {
+  return values.flat(Infinity).some((v) => String(v ?? '').trim()) ? undefined : 'true'
+}
+
+/** Same, for store entries: ids and defaulted fields don't count as content. */
+export function skipPrintItems(...items) {
+  return skipPrint(items.map(({ id, level, rating, current, ...text }) => Object.values(text)))
+}
+
+/** The "upon request" line is a default, so it prints only once the user opts in (`print`). */
+export function skipPrintReferences({ mode, print, text, items }) {
+  if (mode === 'structured') return skipPrintItems(...(items || []))
+  return print ? skipPrint(text) : 'true'
+}
 
 /**
  * In-Canvas Direct Text Editing Component
