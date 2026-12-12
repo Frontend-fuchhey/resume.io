@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Eye, EyeOff, Plus } from 'lucide-react'
+import { Check, Eye, EyeOff } from 'lucide-react'
 import { cn } from '../../lib/utils'
 
-/** Studio Accordion Card with + expansion icon */
+/** Studio accordion card */
 export function SectionCard({
   icon: Icon,
-  iconColor = 'text-[#FF5E1A]',
+  id,
+  done,
   title,
   subtitle,
   badge,
@@ -17,15 +18,20 @@ export function SectionCard({
   const [open, setOpen] = useState(defaultOpen)
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[#E8E4DC] bg-white shadow-xs transition-all hover:border-[#D6D0C5]">
+    <div id={id} className="scroll-mt-24 overflow-hidden rounded-2xl border border-[#E8E4DC] bg-white shadow-xs transition-all hover:border-[#D6D0C5]">
       <div
         onClick={() => setOpen((o) => !o)}
         className="flex cursor-pointer items-center justify-between px-3.5 py-3 select-none hover:bg-[#FBF9F5] transition-colors"
       >
         <div className="flex items-center gap-2.5 min-w-0">
           {Icon && (
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FFF3EB] text-[#FF5E1A]">
-              <Icon size={14} className={iconColor} />
+            <div className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E8E4DC] bg-[#FBF9F5] text-[#1A1A1A]">
+              <Icon size={14} />
+              {done && (
+                <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-emerald-600 text-white">
+                  <Check size={9} strokeWidth={4} aria-label="Filled in" />
+                </span>
+              )}
             </div>
           )}
           <div className="min-w-0">
@@ -46,7 +52,8 @@ export function SectionCard({
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
-            aria-label={open ? 'Collapse section' : 'Expand section'}
+            aria-label={`${open ? 'Collapse' : 'Expand'} ${title}`}
+            aria-expanded={open}
             className={cn(
               'flex h-6 w-6 items-center justify-center rounded-lg border border-[#E8E4DC] bg-white text-[#666055] transition-all duration-200 hover:border-[#FF5E1A] hover:text-[#FF5E1A]',
               open ? 'rotate-180 bg-[#FBF9F5] text-[#1A1A1A]' : 'rotate-0'
@@ -84,6 +91,7 @@ export function VisibilityToggle({ visible, onToggle, label = 'Show on resume' }
       type="button"
       onClick={onToggle}
       title={visible ? `Hide ${label}` : `Show ${label}`}
+      aria-label={visible ? `Hide ${label}` : `Show ${label}`}
       className={cn(
         'flex h-6 w-6 items-center justify-center rounded-lg border transition-colors',
         visible
