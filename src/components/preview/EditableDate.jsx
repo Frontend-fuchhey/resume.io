@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Calendar, Check, X } from 'lucide-react'
 import { dateRange } from '../../lib/format'
-import { EditableText } from './EditableText'
+import { EditableText, skipPrint } from './EditableText'
 
 /**
  * Interactive In-Canvas Date Editor
@@ -68,7 +68,7 @@ export function EditableDate({
   }
 
   return (
-    <span className={`group/date relative inline-flex items-center gap-1 ${className}`} style={style}>
+    <span data-html2canvas-ignore={skipPrint(formattedText)} className={`group/date relative inline-flex items-center gap-1 ${className}`} style={style}>
       {/* Direct inline typing */}
       <EditableText
         value={formattedText}
