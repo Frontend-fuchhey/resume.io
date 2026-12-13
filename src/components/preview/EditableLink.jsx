@@ -2,6 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { ExternalLink, Check, Trash2, Globe, Link2, X } from 'lucide-react'
 import { cleanUrl, toHref } from '../../lib/format'
 
+/** Header links to print: none when the section is hidden; LinkedIn/Portfolio only if not already listed. */
+export function contactLinks(basic, websites, visible) {
+  if (!visible) return { links: [] }
+  const key = (url) => cleanUrl(url).toLowerCase()
+  const extra = (url) => (url && !websites.some((w) => key(w.url) === key(url)) ? url : '')
+  return { links: websites, linkedin: extra(basic.linkedin), portfolio: extra(basic.portfolio) }
+}
+
 /**
  * Interactive In-Canvas Hyperlink Component
  *
@@ -124,7 +132,8 @@ export function EditableLink({
 
   return (
     <span
-      className="relative inline-block align-baseline"
+      className="relative inline-block max-w-full align-baseline"
+      data-html2canvas-ignore={url ? undefined : 'true'}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -132,7 +141,7 @@ export function EditableLink({
       <a
         href={url ? toHref(url) : '#'}
         onClick={handleLinkClick}
-        className={`inline-flex items-center gap-1 font-mono transition-all select-text cursor-pointer rounded px-1 -mx-1
+        className={`inline-flex items-center gap-1 transition-all select-text cursor-pointer rounded px-1 -mx-1
           ${isEmpty ? 'text-[#9E988E] italic border-b border-dashed border-[#9E988E]/50' : 'underline decoration-1 underline-offset-2 hover:decoration-2'}
           hover:bg-[#244CEC]/10 hover:outline hover:outline-1 hover:outline-[#244CEC]/30
           focus:outline-none focus:ring-2 focus:ring-[#244CEC]/50
