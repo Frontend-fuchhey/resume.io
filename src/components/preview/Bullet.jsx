@@ -1,7 +1,7 @@
 import { Trash2, Plus } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { useResumeStore } from '../../store/useResumeStore'
-import { EditableText } from './EditableText'
+import { EditableText, skipPrint } from './EditableText'
 
 /**
  * Bullet component that allows direct click-to-edit inline text across all templates.
@@ -24,10 +24,11 @@ export function Bullet({
   return (
     <div
       className={cn(
-        'group/bullet relative flex items-start gap-2 leading-relaxed transition-colors rounded-sm -ml-1 pl-1 pr-6 hover:bg-black/[0.02]',
+        'group/bullet relative flex items-start gap-2 transition-colors rounded-sm -ml-1 pl-1 hover:bg-black/[0.02]',
         className
       )}
       style={style}
+      data-html2canvas-ignore={skipPrint(text)}
     >
       <span
         className={cn('shrink-0 select-none pt-[1px]', markerClass)}
@@ -42,7 +43,7 @@ export function Bullet({
           value={text}
           onChange={(val) => updateBullet(expId, index, val)}
           placeholder={placeholder}
-          className="w-full text-left"
+          className="w-full"
         />
       </div>
 
@@ -55,7 +56,7 @@ export function Bullet({
           removeBullet(expId, index)
         }}
         title="Delete bullet"
-        className="absolute right-0 top-1 hidden items-center justify-center h-4 w-4 rounded text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition-colors group-hover/bullet:flex"
+        className="absolute -right-4 top-1 hidden items-center justify-center h-4 w-4 rounded text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition-colors group-hover/bullet:flex"
       >
         <Trash2 size={11} />
       </button>
