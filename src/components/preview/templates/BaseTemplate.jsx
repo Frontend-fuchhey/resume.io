@@ -179,6 +179,57 @@ export default function BaseTemplate({ resume, theme, config }) {
           text(basic.summary, (v) => setBasic({ summary: v }), 'Write a brief professional summary...', { multiline: true, className: 'w-full' }),
           inSide),
     ],
+    experience: [
+      experience.length > 0,
+      (inSide) =>
+        standard('experience', 'Experience', skipPrintItems(...experience), (
+          <div className={entryGap}>
+            {experience.map((e) =>
+              entry(e.id, skipPrintItems(e), (
+                <>
+                  {row(
+                    <p className="font-bold text-[length:calc(var(--fs)*1.05)]">
+                      {item('experience', e, 'role', 'Role Title')}
+                    </p>,
+                    <EditableDate item={e} onPatch={(patch) => updateItem('experience', e.id, patch)} />,
+                  )}
+                  <div data-html2canvas-ignore={skipPrint(e.company, e.location)}>
+                    <span className="font-semibold" style={ACCENT}>{item('experience', e, 'company', 'Company')}</span>
+                    {e.company && e.location && <span style={MUTED}> · </span>}
+                    <span style={MUTED}>{item('experience', e, 'location', 'Location')}</span>
+                  </div>
+                  <div className="mt-1 space-y-[3px]">
+                    {(e.bullets || []).map((b, i) => (
+                      <Bullet key={i} expId={e.id} index={i} text={b} markerStyle={ACCENT} />
+                    ))}
+                    <AddBulletButton expId={e.id} />
+                  </div>
+                </>
+              )),
+            )}
+          </div>
+        ), inSide),
+    ],
+    education: [
+      education.length > 0,
+      (inSide) =>
+        standard('education', 'Education', skipPrintItems(...education), (
+          <div className={entryGap}>
+            {education.map((e) => {
+              const degree = <p className="font-bold">{item('education', e, 'degree', 'Degree')}</p>
+              const year = item('education', e, 'gradYear', 'Year')
+              return entry(e.id, skipPrintItems(e), (
+                <>
+                  {inSide ? degree : row(degree, year)}
+                  <div style={ACCENT}>{item('education', e, 'school', 'School')}</div>
+                  {inSide && <div className={SMALL} style={MUTED}>{year}</div>}
+                  <div className={`italic ${SMALL}`} style={MUTED}>{item('education', e, 'focus', 'Focus / Honors')}</div>
+                </>
+              ))
+            })}
+          </div>
+        ), inSide),
+    ],
   }
 
   const shown = sectionOrder.filter((k) => SECTIONS[k]?.[0] && (k === 'summary' || visibility[k] !== false))
