@@ -230,6 +230,122 @@ export default function BaseTemplate({ resume, theme, config }) {
           </div>
         ), inSide),
     ],
+    projects: [
+      projects.length > 0,
+      (inSide) =>
+        standard('projects', 'Projects', skipPrintItems(...projects), (
+          <div className={entryGap}>
+            {projects.map((p) =>
+              entry(p.id, skipPrintItems(p), (
+                <>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                    <p className="font-bold text-[length:calc(var(--fs)*1.05)]">
+                      {text(p.title || p.name, (v) => updateItem('projects', p.id, { title: v, name: v }), 'Project Title')}
+                    </p>
+                    <EditableLink
+                      url={p.link}
+                      accentColor="var(--accent)"
+                      onChange={(v) => updateItem('projects', p.id, { link: asUrl(v) })}
+                      onDelete={() => updateItem('projects', p.id, { link: '' })}
+                      placeholder="Add link..."
+                      className={`break-all ${SMALL}`}
+                    />
+                  </div>
+                  {p.techStack && (
+                    <div className={`font-medium ${SMALL}`} style={ACCENT}>{item('projects', p, 'techStack', 'Tech Stack')}</div>
+                  )}
+                  {p.description && (
+                    <div className="whitespace-pre-line">
+                      {item('projects', p, 'description', 'Project details...', { multiline: true, className: 'w-full' })}
+                    </div>
+                  )}
+                </>
+              )),
+            )}
+          </div>
+        ), inSide),
+    ],
+    certifications: [
+      certifications.length > 0,
+      (inSide) =>
+        standard('certifications', 'Certifications', skipPrintItems(...certifications), (
+          <div className="space-y-1.5">
+            {certifications.map((c) => (
+              <div key={c.id} data-html2canvas-ignore={skipPrintItems(c)} className="resume-block">
+                <span className="font-semibold">{item('certifications', c, 'name', 'Certification')}</span>
+                {c.name && c.issuer && <span style={MUTED}> · </span>}
+                <span style={MUTED}>{item('certifications', c, 'issuer', 'Issuer')}</span>
+                {c.year && (c.name || c.issuer) && <span style={MUTED}> · </span>}
+                <span style={MUTED}>{item('certifications', c, 'year', 'Year')}</span>
+              </div>
+            ))}
+          </div>
+        ), inSide),
+    ],
+    skills: [
+      skillGroups.length > 0,
+      (inSide) =>
+        standard('skills', 'Skills', skipPrint(skillGroups.map((g) => g.items)), (
+          <div className="space-y-1.5">
+            {skillGroups.map((g) => (
+              <div key={g.id} data-html2canvas-ignore={skipPrint(g.items)} className="resume-block">
+                <span className={`font-bold ${inSide ? 'block' : ''}`}>
+                  {text(g.label, (v) => renameSkillGroup(g.id, v), 'Category')}
+                </span>
+                {!inSide && g.label && <span style={MUTED}>: </span>}
+                {g.items.map((skill, i) => (
+                  <span key={i} data-html2canvas-ignore={skipPrint(skill)} className="mr-1 inline-block">
+                    {text(skill, (v) => updateSkill(g.id, i, v), 'Skill')}
+                    {g.items.slice(i + 1).some((s) => s.trim()) ? ',' : ''}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        ), inSide),
+    ],
+    languages: [
+      languages.length > 0,
+      (inSide) =>
+        standard('languages', 'Languages', skipPrintItems(...languages), (
+          <div className={inSide ? 'space-y-1.5' : 'grid grid-cols-3 gap-x-5 gap-y-1.5'}>
+            {languages.map((l) => (
+              <div key={l.id} data-html2canvas-ignore={skipPrint(l.name)} className="resume-block">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="min-w-0 break-words font-semibold">{item('languages', l, 'name', 'Language')}</span>
+                  <span className="flex shrink-0 gap-1">
+                    {[1, 2, 3, 4, 5].map((dot) => (
+                      <span
+                        key={dot}
+                        className="h-1.5 w-1.5 rounded-full"
+                        style={{ backgroundColor: (l.rating || 4) >= dot ? 'var(--accent)' : 'var(--line)' }}
+                      />
+                    ))}
+                  </span>
+                </div>
+                {l.level && <div className={`break-words ${SMALL}`} style={MUTED}><ItemText list="languages" item={l} field="level" placeholder="Level" /></div>}
+              </div>
+            ))}
+          </div>
+        ), inSide),
+    ],
+    awards: [
+      awards.length > 0,
+      (inSide) =>
+        standard('awards', 'Awards', skipPrintItems(...awards), (
+          <div className="space-y-2">
+            {awards.map((a) =>
+              entry(a.id, skipPrintItems(a), (
+                <>
+                  {row(<span className="font-bold">{item('awards', a, 'title', 'Award')}</span>, a.date && item('awards', a, 'date', 'Year'))}
+                  {a.issuer && <div style={ACCENT}>{item('awards', a, 'issuer', 'Issuer')}</div>}
+                  {a.description && <p className="whitespace-pre-line"><ItemText list="awards" item={a} field="description" placeholder="Details" multiline className="w-full" /></p>}
+                </>
+              )),
+            )}
+          </div>
+        ), inSide),
+    ],
   }
 
   const shown = sectionOrder.filter((k) => SECTIONS[k]?.[0] && (k === 'summary' || visibility[k] !== false))
