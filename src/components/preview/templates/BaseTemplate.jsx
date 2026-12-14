@@ -346,6 +346,69 @@ export default function BaseTemplate({ resume, theme, config }) {
           </div>
         ), inSide),
     ],
+    hobbies: [
+      hobbies.length > 0,
+      (inSide) =>
+        standard('hobbies', 'Interests', skipPrintItems(...hobbies), (
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            {hobbies.map((h) => (
+              <span key={h.id} data-html2canvas-ignore={skipPrint(h.name)}>
+                {item('hobbies', h, 'name', 'Hobby')}
+              </span>
+            ))}
+          </div>
+        ), inSide),
+    ],
+    references: [
+      hasRefs,
+      (inSide) =>
+        standard('references', 'References', skipPrintReferences(references),
+          references.mode === 'structured' ? (
+            <div className={inSide ? 'space-y-2' : 'grid grid-cols-2 gap-3'}>
+              {(references.items || []).map((r) => (
+                <div key={r.id} data-html2canvas-ignore={skipPrintItems(r)} className="resume-block break-words">
+                  <p className="font-bold"><ItemText list="references" item={r} field="name" placeholder="Name" /></p>
+                  <p style={MUTED}><ItemText list="references" item={r} field="role" placeholder="Role" />{r.role && r.company && ' · '}<ItemText list="references" item={r} field="company" placeholder="Company" /></p>
+                  {r.email && <p className={SMALL}><ItemText list="references" item={r} field="email" placeholder="Email" /></p>}
+                  {r.phone && <p className={SMALL}><ItemText list="references" item={r} field="phone" placeholder="Phone" /></p>}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="italic" style={MUTED}><ReferencesText references={references} /></p>
+          ),
+          inSide),
+    ],
+    customSections: [
+      customSections.length > 0,
+      (inSide) => (
+        <div key="customSections" className={gap}>
+          {customSections.map((cs) => {
+            const patch = (id, field) => (v) => updateCustomItem(cs.id, id, { [field]: v })
+            return section(
+              cs.id,
+              skipPrintItems(...(cs.items || [])),
+              title(cs.title, (v) => updateCustomSection(cs.id, { title: v }), 'Section'),
+              <div className={entryGap}>
+                {(cs.items || []).map((i) =>
+                  entry(i.id, skipPrintItems(i), (
+                    <>
+                      {(i.title || i.date) &&
+                        row(<span className="font-bold">{text(i.title, patch(i.id, 'title'), 'Title')}</span>, text(i.date, patch(i.id, 'date'), 'Date'))}
+                      {i.subtitle && <div style={ACCENT}>{text(i.subtitle, patch(i.id, 'subtitle'), 'Organisation')}</div>}
+                      <div className="whitespace-pre-line">
+                        {text(i.description, patch(i.id, 'description'), 'Description', { multiline: true, className: 'w-full' })}
+                      </div>
+                    </>
+                  )),
+                )}
+              </div>,
+              inSide,
+            )
+          })}
+        </div>
+      ),
+    ],
   }
 
   const shown = sectionOrder.filter((k) => SECTIONS[k]?.[0] && (k === 'summary' || visibility[k] !== false))
