@@ -13,8 +13,9 @@ import {
 } from 'lucide-react'
 import { useResumeStore } from '../../../store/useResumeStore'
 import { dateRange, cleanUrl, toHref } from '../../../lib/format'
-import { EditableText } from '../EditableText'
-import { EditableLink } from '../EditableLink'
+import { EditableText, skipPrint, skipPrintItems, skipPrintReferences, ItemText, ReferencesText } from '../EditableText'
+import { EditableLink, contactLinks } from '../EditableLink'
+import { defaultSectionOrder } from '../../../lib/factory'
 import { EditableDate } from '../EditableDate'
 import { Bullet, AddBulletButton } from '../Bullet'
 
@@ -64,17 +65,17 @@ export default function AtsStudioTemplate({ resume, theme }) {
   // Typography & design styling from Right Toolbar
   const fontFamily = FONT_MAP[formatting.fontFamily] || "'Poppins', sans-serif"
   const titleFontFamily = formatting.fontFamily === 'Courgette' ? "'Courgette', cursive" : fontFamily
-  const fontWeight = formatting.fontWeight || '400'
   const baseFontSize = formatting.fontSize || 10.5
   const accentColor = theme?.accentColor || formatting.accentColor || '#244CEC'
   const textColor = formatting.textColor || '#1A1A1A'
   const textAlign = formatting.textAlign || 'left'
   const lineHeight = (formatting.lineHeight || 140) / 100
-  const letterSpacing = `${formatting.letterSpacing || 0}px`
+  const letterSpacing = `${(formatting.letterSpacing || 0) / 100}em`
   const canvasPadding = PADDING_MAP[formatting.marginDensity || 'standard'] || '38px 42px'
 
   const showPhoto = !basic.hidePhotoForAts && (basic.avatar || !basic.fullName)
-  const hasContact = basic.email || basic.phone || basic.location || websites.length > 0
+  const { links, linkedin, portfolio } = contactLinks(basic, websites, visibility.websites !== false)
+  const hasContact = basic.email || basic.phone || basic.location || links.length > 0 || linkedin || portfolio
   const hasEducation = visibility.education !== false && education.length > 0
   const hasSkills = visibility.skills !== false && skillGroups.length > 0
   const hasHobbies = visibility.hobbies !== false && hobbies.length > 0
@@ -92,9 +93,9 @@ export default function AtsStudioTemplate({ resume, theme }) {
 
   // Section renderers
   const renderContactAndWebsites = () => (
-    <section key="websites" className="resume-block">
+    <section key="websites" data-html2canvas-ignore={skipPrint(basic.email, basic.phone, basic.location, links.map((w) => w.url), linkedin, portfolio)} className="resume-block">
       <h2
-        className="text-[10pt] font-bold uppercase tracking-wider"
+        className="text-[length:calc(var(--fs)*1.05)] font-bold uppercase tracking-wider"
         style={{ color: accentColor }}
       >
         <EditableText
@@ -104,9 +105,9 @@ export default function AtsStudioTemplate({ resume, theme }) {
         />
       </h2>
       <div style={{ backgroundColor: accentColor }} className="h-0.5 w-full my-1.5 opacity-40" />
-      <div className="space-y-2 text-[9pt] text-[#403D39]">
+      <div className="space-y-2 text-[length:calc(var(--fs)*.9)] text-[#403D39]">
         {(basic.email || basic.email === '') && (
-          <div className="flex items-center gap-2">
+          <div data-html2canvas-ignore={skipPrint(basic.email)} className="flex items-center gap-2">
             <Mail size={12} className="shrink-0" style={{ color: accentColor }} />
             <EditableText
               value={basic.email}
@@ -117,7 +118,7 @@ export default function AtsStudioTemplate({ resume, theme }) {
           </div>
         )}
         {(basic.phone || basic.phone === '') && (
-          <div className="flex items-center gap-2">
+          <div data-html2canvas-ignore={skipPrint(basic.phone)} className="flex items-center gap-2">
             <Phone size={12} className="shrink-0" style={{ color: accentColor }} />
             <EditableText
               value={basic.phone}
@@ -128,7 +129,7 @@ export default function AtsStudioTemplate({ resume, theme }) {
           </div>
         )}
         {(basic.location || basic.location === '') && (
-          <div className="flex items-center gap-2">
+          <div data-html2canvas-ignore={skipPrint(basic.location)} className="flex items-center gap-2">
             <MapPin size={12} className="shrink-0" style={{ color: accentColor }} />
             <EditableText
               value={basic.location}
@@ -138,17 +139,17 @@ export default function AtsStudioTemplate({ resume, theme }) {
             />
           </div>
         )}
-        {websites.map((w) => (
-          <div key={w.id} className="flex items-center gap-2">
+        {links.map((w) => (
+          <div key={w.id} data-html2canvas-ignore={skipPrint(w.url)} className="flex items-center gap-2">
             <Globe size={12} className="shrink-0" style={{ color: accentColor }} />
-            <div className="flex items-baseline gap-1 truncate flex-1 min-w-0">
+            <div className="flex flex-wrap items-baseline gap-1 flex-1 min-w-0">
               <EditableText
                 value={w.label}
                 onChange={(val) => updateItem('websites', w.id, { label: val })}
                 placeholder="Platform"
                 className="font-semibold shrink-0"
               />
-              <span className="shrink-0 font-semibold">:</span>
+              {w.label && <span className="shrink-0 font-semibold">:</span>}
               <EditableLink
                 url={w.url}
                 label={w.label}
@@ -156,37 +157,37 @@ export default function AtsStudioTemplate({ resume, theme }) {
                 onChange={(newUrl) => updateItem('websites', w.id, { url: typeof newUrl === 'string' ? newUrl : newUrl.url })}
                 onDelete={() => useResumeStore.getState().removeItem('websites', w.id)}
                 placeholder="Add URL..."
-                className="text-[8.5pt]"
+                className="break-all text-[length:calc(var(--fs)*.87)]"
               />
             </div>
           </div>
         ))}
-        {basic.linkedin && !websites.some((w) => (w.url || '').toLowerCase().includes('linkedin')) && (
+        {linkedin && (
           <div className="flex items-center gap-2">
             <Globe size={12} className="shrink-0" style={{ color: accentColor }} />
-            <div className="flex items-baseline gap-1 truncate flex-1 min-w-0">
+            <div className="flex flex-wrap items-baseline gap-1 flex-1 min-w-0">
               <strong className="font-semibold shrink-0">LinkedIn:</strong>
               <EditableLink
                 url={basic.linkedin}
                 accentColor={accentColor}
                 onChange={(newUrl) => setBasic({ linkedin: typeof newUrl === 'string' ? newUrl : newUrl.url })}
                 placeholder="Add LinkedIn URL..."
-                className="text-[8.5pt]"
+                className="break-all text-[length:calc(var(--fs)*.87)]"
               />
             </div>
           </div>
         )}
-        {basic.portfolio && !websites.some((w) => (w.url || '').toLowerCase().includes('portfolio')) && (
+        {portfolio && (
           <div className="flex items-center gap-2">
             <Globe size={12} className="shrink-0" style={{ color: accentColor }} />
-            <div className="flex items-baseline gap-1 truncate flex-1 min-w-0">
+            <div className="flex flex-wrap items-baseline gap-1 flex-1 min-w-0">
               <strong className="font-semibold shrink-0">Portfolio:</strong>
               <EditableLink
                 url={basic.portfolio}
                 accentColor={accentColor}
                 onChange={(newUrl) => setBasic({ portfolio: typeof newUrl === 'string' ? newUrl : newUrl.url })}
                 placeholder="Add Portfolio URL..."
-                className="text-[8.5pt]"
+                className="break-all text-[length:calc(var(--fs)*.87)]"
               />
             </div>
           </div>
@@ -196,9 +197,9 @@ export default function AtsStudioTemplate({ resume, theme }) {
   )
 
   const renderEducation = () => (
-    <section key="education" className="resume-block">
+    <section key="education" data-html2canvas-ignore={skipPrintItems(...education)} className="resume-block">
       <h2
-        className="text-[10pt] font-bold uppercase tracking-wider"
+        className="text-[length:calc(var(--fs)*1.05)] font-bold uppercase tracking-wider"
         style={{ color: accentColor }}
       >
         <EditableText
@@ -211,25 +212,25 @@ export default function AtsStudioTemplate({ resume, theme }) {
       <div className="space-y-3">
         {education.map((edu) => (
           <div
-            key={edu.id}
+            key={edu.id} data-html2canvas-ignore={skipPrintItems(edu)}
             onClick={() => setActiveItem({ list: 'education', id: edu.id })}
             className="resume-block cursor-pointer group rounded p-1 hover:bg-[#FBF9F5] transition-colors"
           >
-            <div className="text-[9.5pt] font-bold text-[#1A1A1A] leading-snug">
+            <div className="font-bold text-[#1A1A1A]">
               <EditableText
                 value={edu.degree}
                 onChange={(val) => updateItem('education', edu.id, { degree: val })}
                 placeholder="Degree Program"
               />
             </div>
-            <div className="text-[9pt] font-medium" style={{ color: accentColor }}>
+            <div className="text-[length:calc(var(--fs)*.95)] font-medium" style={{ color: accentColor }}>
               <EditableText
                 value={edu.school}
                 onChange={(val) => updateItem('education', edu.id, { school: val })}
                 placeholder="University / School"
               />
             </div>
-            <div className="text-[8.5pt] text-[#666055] mt-0.5">
+            <div className="text-[length:calc(var(--fs)*.87)] text-[#666055] mt-0.5" data-html2canvas-ignore={skipPrint(edu.gradYear)}>
               Graduation:{' '}
               <EditableText
                 value={edu.gradYear}
@@ -238,7 +239,7 @@ export default function AtsStudioTemplate({ resume, theme }) {
               />
             </div>
             {(edu.focus || edu.focus === '') && (
-              <div className="text-[8.5pt] italic text-[#666055] mt-0.5">
+              <div className="text-[length:calc(var(--fs)*.87)] italic text-[#666055] mt-0.5">
                 <EditableText
                   value={edu.focus}
                   onChange={(val) => updateItem('education', edu.id, { focus: val })}
@@ -253,9 +254,9 @@ export default function AtsStudioTemplate({ resume, theme }) {
   )
 
   const renderSkills = () => (
-    <section key="skills" className="resume-block">
+    <section key="skills" data-html2canvas-ignore={skipPrint(skillGroups.map((g) => g.items))} className="resume-block">
       <h2
-        className="text-[10pt] font-bold uppercase tracking-wider"
+        className="text-[length:calc(var(--fs)*1.05)] font-bold uppercase tracking-wider"
         style={{ color: accentColor }}
       >
         <EditableText
@@ -267,8 +268,8 @@ export default function AtsStudioTemplate({ resume, theme }) {
       <div style={{ backgroundColor: accentColor }} className="h-0.5 w-full my-1.5 opacity-40" />
       <div className="space-y-2.5">
         {skillGroups.map((g) => (
-          <div key={g.id} className="resume-block">
-            <div className="text-[8.5pt] font-bold uppercase tracking-wide text-[#666055] mb-1">
+          <div key={g.id} data-html2canvas-ignore={skipPrint(g.items)} className="resume-block">
+            <div className="text-[length:calc(var(--fs)*.87)] font-bold uppercase tracking-wide text-[#666055] mb-1">
               <EditableText
                 value={g.label}
                 onChange={(val) => renameSkillGroup(g.id, val)}
@@ -279,7 +280,8 @@ export default function AtsStudioTemplate({ resume, theme }) {
               {g.items.map((item, idx) => (
                 <span
                   key={idx}
-                  className="inline-block rounded px-2 py-0.5 text-[8pt] font-medium bg-[#F5F2EC] text-[#1A1A1A]"
+                  data-html2canvas-ignore={skipPrint(item)}
+                  className="inline-block rounded px-2 py-0.5 text-[length:calc(var(--fs)*.87)] font-medium bg-[#F5F2EC] text-[#1A1A1A]"
                 >
                   <EditableText
                     value={item}
@@ -296,9 +298,9 @@ export default function AtsStudioTemplate({ resume, theme }) {
   )
 
   const renderHobbies = () => (
-    <section key="hobbies" className="resume-block">
+    <section key="hobbies" data-html2canvas-ignore={skipPrintItems(...hobbies)} className="resume-block">
       <h2
-        className="text-[10pt] font-bold uppercase tracking-wider"
+        className="text-[length:calc(var(--fs)*1.05)] font-bold uppercase tracking-wider"
         style={{ color: accentColor }}
       >
         <EditableText
@@ -311,8 +313,8 @@ export default function AtsStudioTemplate({ resume, theme }) {
       <div className="flex flex-wrap gap-1.5">
         {hobbies.map((h) => (
           <span
-            key={h.id}
-            className="inline-flex items-center gap-1 rounded-full border border-[#E8E4DC] px-2.5 py-0.5 text-[8pt] text-[#403D39]"
+            key={h.id} data-html2canvas-ignore={skipPrint(h.name)}
+            className="inline-flex items-center gap-1 rounded-full border border-[#E8E4DC] px-2.5 py-0.5 text-[length:calc(var(--fs)*.87)] text-[#403D39]"
           >
             <Heart size={9} style={{ color: accentColor }} />
             <EditableText
@@ -327,9 +329,9 @@ export default function AtsStudioTemplate({ resume, theme }) {
   )
 
   const renderSummary = () => (
-    <section key="summary" className="resume-block">
+    <section key="summary" data-html2canvas-ignore={skipPrint(basic.summary)} className="resume-block">
       <h2
-        className="text-[11pt] font-bold uppercase tracking-wider"
+        className="text-[length:calc(var(--fs)*1.1)] font-bold uppercase tracking-wider"
         style={{ color: accentColor }}
       >
         <EditableText
@@ -339,7 +341,7 @@ export default function AtsStudioTemplate({ resume, theme }) {
         />
       </h2>
       <div style={{ backgroundColor: accentColor }} className="h-0.5 w-full my-1.5 opacity-40" />
-      <div className="text-[9.5pt] text-[#2D2D2D] leading-relaxed text-justify">
+      <div className="text-[#2D2D2D]">
         <EditableText
           multiline
           value={basic.summary}
@@ -352,9 +354,9 @@ export default function AtsStudioTemplate({ resume, theme }) {
   )
 
   const renderExperience = () => (
-    <section key="experience" className="resume-block">
+    <section key="experience" data-html2canvas-ignore={skipPrintItems(...experience)} className="resume-block">
       <h2
-        className="text-[11pt] font-bold uppercase tracking-wider"
+        className="text-[length:calc(var(--fs)*1.1)] font-bold uppercase tracking-wider"
         style={{ color: accentColor }}
       >
         <EditableText
@@ -368,7 +370,7 @@ export default function AtsStudioTemplate({ resume, theme }) {
       <div className="relative pl-4 space-y-5 before:absolute before:left-1 before:top-2 before:bottom-2 before:w-[2px] before:bg-[#E8E4DC]">
         {experience.map((exp) => (
           <div
-            key={exp.id}
+            key={exp.id} data-html2canvas-ignore={skipPrintItems(exp)}
             onClick={() => setActiveItem({ list: 'experience', id: exp.id })}
             className="resume-block relative cursor-pointer group rounded p-1 hover:bg-[#FBF9F5] transition-colors"
           >
@@ -380,7 +382,7 @@ export default function AtsStudioTemplate({ resume, theme }) {
 
             {/* Role Title & Dates */}
             <div className="flex items-baseline justify-between gap-2">
-              <h3 className="text-[10pt] font-bold text-[#1A1A1A] flex-1">
+              <h3 className="text-[length:calc(var(--fs)*1.05)] font-bold text-[#1A1A1A] flex-1">
                 <EditableText
                   value={exp.role}
                   onChange={(val) => updateItem('experience', exp.id, { role: val })}
