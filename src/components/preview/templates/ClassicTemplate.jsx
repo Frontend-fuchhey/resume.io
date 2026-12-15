@@ -296,14 +296,14 @@ export default function ClassicTemplate({ resume, theme }) {
                 placeholder="Certification Name"
               />
             </span>
-            <span className="text-slate-500"> · </span>
+            {c.name && c.issuer && <span className="text-slate-500"> · </span>}
             <EditableText
               value={c.issuer}
               onChange={(val) => updateItem('certifications', c.id, { issuer: val })}
               placeholder="Issuer"
               className="text-slate-500"
             />
-            {c.year && <span className="text-slate-400"> · </span>}
+            {c.year && (c.name || c.issuer) && <span className="text-slate-400"> · </span>}
             <EditableText
               value={c.year}
               onChange={(val) => updateItem('certifications', c.id, { year: val })}
@@ -317,11 +317,11 @@ export default function ClassicTemplate({ resume, theme }) {
   )
 
   const renderHobbies = () => (
-    <section key="hobbies" className="resume-block">
+    <section key="hobbies" data-html2canvas-ignore={skipPrintItems(...hobbies)} className="resume-block">
       <Head title="Hobbies & Interests" sectionKey="hobbies" sectionTitles={sectionTitles} onTitleChange={setSectionTitle} accent={accentColor} fontFamily={fontFamily} />
-      <div className="flex flex-wrap gap-2 text-[9.5px]">
+      <div className="flex flex-wrap gap-2 text-[length:calc(var(--fs)*.87)]">
         {hobbies.map((h) => (
-          <span key={h.id} className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-0.5 text-slate-700">
+          <span key={h.id} data-html2canvas-ignore={skipPrint(h.name)} className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-0.5 text-slate-700">
             <Heart size={9} style={{ color: accentColor }} />
             <EditableText
               value={h.name}
@@ -335,20 +335,20 @@ export default function ClassicTemplate({ resume, theme }) {
   )
 
   const renderLanguages = () => (
-    <section key="languages" className="resume-block">
+    <section key="languages" data-html2canvas-ignore={skipPrintItems(...languages)} className="resume-block">
       <Head title="Languages" sectionKey="languages" sectionTitles={sectionTitles} onTitleChange={setSectionTitle} accent={accentColor} fontFamily={fontFamily} />
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-[9.5px]">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-[length:calc(var(--fs)*.9)]">
         {languages.map((l) => (
-          <div key={l.id} className="flex items-center justify-between gap-2 rounded border border-slate-200/80 px-2.5 py-1">
+          <div key={l.id} data-html2canvas-ignore={skipPrint(l.name)} className="flex items-center justify-between gap-2 rounded border border-slate-200/80 px-2.5 py-1">
             <div className="min-w-0">
-              <p className="font-bold text-slate-800 truncate">
+              <p className="font-bold text-slate-800 break-words">
                 <EditableText
                   value={l.name}
                   onChange={(val) => updateItem('languages', l.id, { name: val })}
                   placeholder="Language"
                 />
               </p>
-              {l.level && <p className="text-[8px] text-slate-500 truncate">{l.level}</p>}
+              {l.level && <p className="text-[length:calc(var(--fs)*.87)] text-slate-500 break-words"><ItemText list="languages" item={l} field="level" placeholder="Level" /></p>}
             </div>
             <div className="flex items-center gap-1 shrink-0">
               {[1, 2, 3, 4, 5].map((dot) => (
@@ -368,11 +368,11 @@ export default function ClassicTemplate({ resume, theme }) {
   )
 
   const renderAwards = () => (
-    <section key="awards" className="resume-block">
+    <section key="awards" data-html2canvas-ignore={skipPrintItems(...awards)} className="resume-block">
       <Head title="Awards & Honors" sectionKey="awards" sectionTitles={sectionTitles} onTitleChange={setSectionTitle} accent={accentColor} fontFamily={fontFamily} />
       <div className="space-y-2.5">
         {awards.map((a) => (
-          <div key={a.id} className="resume-block text-[9.5px]">
+          <div key={a.id} data-html2canvas-ignore={skipPrintItems(a)} className="resume-block">
             <div className="flex items-baseline justify-between gap-2">
               <span className="font-bold text-slate-900">
                 <EditableText
@@ -382,7 +382,7 @@ export default function ClassicTemplate({ resume, theme }) {
                 />
               </span>
               {a.date && (
-                <span className="text-[8.5px] font-semibold text-slate-500">
+                <span className="text-[length:calc(var(--fs)*.87)] font-semibold text-slate-500">
                   <EditableText
                     value={a.date}
                     onChange={(val) => updateItem('awards', a.id, { date: val })}
@@ -392,7 +392,7 @@ export default function ClassicTemplate({ resume, theme }) {
               )}
             </div>
             {a.issuer && (
-              <p className="text-[9px] font-semibold" style={{ color: accentColor }}>
+              <p className="text-[length:calc(var(--fs)*.9)] font-semibold" style={{ color: accentColor }}>
                 <EditableText
                   value={a.issuer}
                   onChange={(val) => updateItem('awards', a.id, { issuer: val })}
@@ -401,7 +401,7 @@ export default function ClassicTemplate({ resume, theme }) {
               </p>
             )}
             {a.description && (
-              <p className="mt-0.5 text-[9px] text-slate-600 leading-relaxed whitespace-pre-line">{a.description}</p>
+              <p className="mt-0.5 text-slate-600 whitespace-pre-line"><ItemText list="awards" item={a} field="description" placeholder="Details" multiline className="w-full" /></p>
             )}
           </div>
         ))}
@@ -410,20 +410,20 @@ export default function ClassicTemplate({ resume, theme }) {
   )
 
   const renderReferences = () => (
-    <section key="references" className="resume-block">
+    <section key="references" data-html2canvas-ignore={skipPrintReferences(references)} className="resume-block">
       <Head title="References" sectionKey="references" sectionTitles={sectionTitles} onTitleChange={setSectionTitle} accent={accentColor} fontFamily={fontFamily} />
       {references.mode === 'upon_request' ? (
-        <p className="italic text-[9.5px] text-slate-600 text-center py-1">
-          {references.text || 'References available upon request'}
+        <p className="italic text-slate-600 text-center py-1">
+          <ReferencesText references={references} />
         </p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[9px]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[length:calc(var(--fs)*.9)]">
           {(references.items || []).map((r) => (
-            <div key={r.id} className="rounded border border-slate-200/80 p-2 space-y-0.5">
-              <p className="font-bold text-slate-900">{r.name}</p>
-              <p className="text-slate-600">{r.role}{r.company ? ` · ${r.company}` : ''}</p>
-              {r.email && <p className="text-slate-500">{r.email}</p>}
-              {r.phone && <p className="text-slate-500">{r.phone}</p>}
+            <div key={r.id} data-html2canvas-ignore={skipPrintItems(r)} className="rounded border border-slate-200/80 p-2 space-y-0.5">
+              <p className="font-bold text-slate-900"><ItemText list="references" item={r} field="name" placeholder="Name" /></p>
+              <p className="text-slate-600"><ItemText list="references" item={r} field="role" placeholder="Role" />{r.role && r.company && ' · '}<ItemText list="references" item={r} field="company" placeholder="Company" /></p>
+              {r.email && <p className="text-slate-500"><ItemText list="references" item={r} field="email" placeholder="Email" /></p>}
+              {r.phone && <p className="text-slate-500"><ItemText list="references" item={r} field="phone" placeholder="Phone" /></p>}
             </div>
           ))}
         </div>
@@ -434,7 +434,7 @@ export default function ClassicTemplate({ resume, theme }) {
   const renderCustomSections = () => (
     <div key="customSections" className="space-y-4">
       {customSections.map((cs) => (
-        <section key={cs.id} className="resume-block">
+        <section key={cs.id} data-html2canvas-ignore={skipPrintItems(...(cs.items || []))} className="resume-block">
           <Head
             title={cs.title}
             sectionKey={`custom_${cs.id}`}
@@ -445,7 +445,7 @@ export default function ClassicTemplate({ resume, theme }) {
           />
           <div className="space-y-2.5">
             {(cs.items || []).map((item) => (
-              <div key={item.id} className="resume-block text-[9.5px]">
+              <div key={item.id} data-html2canvas-ignore={skipPrintItems(item)} className="resume-block">
                 {(item.title || item.date) && (
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="font-bold text-slate-900">
@@ -455,7 +455,7 @@ export default function ClassicTemplate({ resume, theme }) {
                         placeholder="Title"
                       />
                     </span>
-                    <span className="text-[8.5px] font-semibold text-slate-500">
+                    <span className="text-[length:calc(var(--fs)*.87)] font-semibold text-slate-500">
                       <EditableText
                         value={item.date}
                         onChange={(val) => updateCustomItem(cs.id, item.id, { date: val })}
@@ -465,7 +465,7 @@ export default function ClassicTemplate({ resume, theme }) {
                   </div>
                 )}
                 {item.subtitle && (
-                  <p className="text-[9px] font-semibold" style={{ color: accentColor }}>
+                  <p className="text-[length:calc(var(--fs)*.9)] font-semibold" style={{ color: accentColor }}>
                     <EditableText
                       value={item.subtitle}
                       onChange={(val) => updateCustomItem(cs.id, item.id, { subtitle: val })}
@@ -473,7 +473,7 @@ export default function ClassicTemplate({ resume, theme }) {
                     />
                   </p>
                 )}
-                <p className="mt-0.5 text-[9px] text-slate-600 leading-relaxed whitespace-pre-line">
+                <p className="mt-0.5 text-slate-600 whitespace-pre-line">
                   <EditableText
                     multiline
                     value={item.description}
@@ -516,6 +516,8 @@ export default function ClassicTemplate({ resume, theme }) {
         color: textColor,
         fontFamily,
         fontSize: `${baseFontSize}pt`,
+        '--fs': `${baseFontSize}pt`,
+        fontWeight: formatting.fontWeight || '400',
         lineHeight,
         letterSpacing,
         textAlign,
@@ -524,14 +526,14 @@ export default function ClassicTemplate({ resume, theme }) {
     >
       {/* Masthead */}
       <header className="text-center resume-block">
-        <h1 className="text-[25px] font-bold uppercase tracking-[0.08em]" style={{ fontFamily }}>
+        <h1 className="text-[length:calc(var(--fs)*1.8)] font-bold uppercase tracking-[0.08em]" style={{ fontFamily }}>
           <EditableText
             value={basic.fullName}
             onChange={(val) => setBasic({ fullName: val })}
             placeholder="Your Name"
           />
         </h1>
-        <p className="mt-0.5 text-[11.5px] font-medium tracking-[0.04em]" style={{ color: accentColor }}>
+        <p className="mt-0.5 text-[length:calc(var(--fs)*1.1)] font-medium tracking-[0.04em]" style={{ color: accentColor }}>
           <EditableText
             value={basic.jobTitle}
             onChange={(val) => setBasic({ jobTitle: val })}
@@ -540,9 +542,9 @@ export default function ClassicTemplate({ resume, theme }) {
         </p>
 
         {/* Contact coordinates */}
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[9.5px]">
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[length:calc(var(--fs)*.9)]">
           {(basic.email || basic.email === '') && (
-            <span className="inline-flex items-center gap-1 text-slate-600">
+            <span data-html2canvas-ignore={skipPrint(basic.email)} className="inline-flex items-center gap-1 text-slate-600">
               <Mail size={10} strokeWidth={2} style={{ color: accentColor }} />
               <EditableText
                 value={basic.email}
@@ -552,7 +554,7 @@ export default function ClassicTemplate({ resume, theme }) {
             </span>
           )}
           {(basic.phone || basic.phone === '') && (
-            <span className="inline-flex items-center gap-1 text-slate-600">
+            <span data-html2canvas-ignore={skipPrint(basic.phone)} className="inline-flex items-center gap-1 text-slate-600">
               <Phone size={10} strokeWidth={2} style={{ color: accentColor }} />
               <EditableText
                 value={basic.phone}
@@ -562,7 +564,7 @@ export default function ClassicTemplate({ resume, theme }) {
             </span>
           )}
           {(basic.location || basic.location === '') && (
-            <span className="inline-flex items-center gap-1 text-slate-600">
+            <span data-html2canvas-ignore={skipPrint(basic.location)} className="inline-flex items-center gap-1 text-slate-600">
               <MapPin size={10} strokeWidth={2} style={{ color: accentColor }} />
               <EditableText
                 value={basic.location}
@@ -571,8 +573,8 @@ export default function ClassicTemplate({ resume, theme }) {
               />
             </span>
           )}
-          {websites.map((w) => (
-            <span key={w.id} className="inline-flex items-center gap-1 text-slate-600">
+          {links.map((w) => (
+            <span key={w.id} data-html2canvas-ignore={skipPrint(w.url)} className="inline-flex items-center gap-1 text-slate-600">
               <Globe size={10} strokeWidth={2} style={{ color: accentColor }} />
               <EditableLink
                 url={w.url}
@@ -583,7 +585,7 @@ export default function ClassicTemplate({ resume, theme }) {
               />
             </span>
           ))}
-          {basic.linkedin && !websites.some((w) => (w.url || '').toLowerCase().includes('linkedin')) && (
+          {linkedin && (
             <span className="inline-flex items-center gap-1 text-slate-600">
               <Linkedin size={10} strokeWidth={2} style={{ color: accentColor }} />
               <EditableLink
@@ -594,7 +596,7 @@ export default function ClassicTemplate({ resume, theme }) {
               />
             </span>
           )}
-          {basic.portfolio && !websites.some((w) => (w.url || '').toLowerCase().includes('portfolio')) && (
+          {portfolio && (
             <span className="inline-flex items-center gap-1 text-slate-600">
               <Globe size={10} strokeWidth={2} style={{ color: accentColor }} />
               <EditableLink
