@@ -522,20 +522,21 @@ export default function TechTemplate({ resume, theme }) {
         fontWeight: formatting.fontWeight || '400',
         lineHeight,
         letterSpacing,
+        textAlign: formatting.textAlign || 'left',
         boxSizing: 'border-box',
       }}
     >
       {/* Masthead */}
       <header className="flex items-end justify-between gap-4 pb-3 resume-block">
         <div>
-          <h1 className="text-[22px] font-bold tracking-tight" style={{ fontFamily: DISPLAY }}>
+          <h1 className="text-[length:calc(var(--fs)*1.9)] font-bold tracking-tight" style={{ fontFamily: DISPLAY }}>
             <EditableText
               value={basic.fullName}
               onChange={(val) => setBasic({ fullName: val })}
               placeholder="Your Name"
             />
           </h1>
-          <p className="text-[11px] font-semibold" style={{ color: accent }}>
+          <p className="text-[length:calc(var(--fs)*1.1)] font-semibold" style={{ color: accent }}>
             <EditableText
               value={basic.jobTitle}
               onChange={(val) => setBasic({ jobTitle: val })}
@@ -543,9 +544,9 @@ export default function TechTemplate({ resume, theme }) {
             />
           </p>
         </div>
-        <div className="max-w-[260px] space-y-0.5 text-right text-[8.6px] text-slate-600">
+        <div className="max-w-[260px] space-y-0.5 break-all text-right text-[length:calc(var(--fs)*.87)] text-slate-600">
           {(basic.email || basic.email === '') && (
-            <p className="flex items-center justify-end gap-1">
+            <p data-html2canvas-ignore={skipPrint(basic.email)} className="flex items-center justify-end gap-1">
               <Mail size={9} className="shrink-0" style={{ color: accent }} />
               <EditableText
                 value={basic.email}
@@ -555,7 +556,7 @@ export default function TechTemplate({ resume, theme }) {
             </p>
           )}
           {(basic.phone || basic.phone === '') && (
-            <p className="flex items-center justify-end gap-1">
+            <p data-html2canvas-ignore={skipPrint(basic.phone)} className="flex items-center justify-end gap-1">
               <Phone size={9} className="shrink-0" style={{ color: accent }} />
               <EditableText
                 value={basic.phone}
@@ -565,7 +566,7 @@ export default function TechTemplate({ resume, theme }) {
             </p>
           )}
           {(basic.location || basic.location === '') && (
-            <p className="flex items-center justify-end gap-1">
+            <p data-html2canvas-ignore={skipPrint(basic.location)} className="flex items-center justify-end gap-1">
               <MapPin size={9} className="shrink-0" style={{ color: accent }} />
               <EditableText
                 value={basic.location}
