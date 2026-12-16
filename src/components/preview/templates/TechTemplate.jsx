@@ -575,8 +575,8 @@ export default function TechTemplate({ resume, theme }) {
               />
             </p>
           )}
-          {websites.map((w) => (
-            <p key={w.id} className="flex items-center justify-end gap-1">
+          {links.map((w) => (
+            <p key={w.id} data-html2canvas-ignore={skipPrint(w.url)} className="flex items-center justify-end gap-1">
               <Globe size={9} className="shrink-0" style={{ color: accent }} />
               <EditableLink
                 url={w.url}
@@ -587,7 +587,7 @@ export default function TechTemplate({ resume, theme }) {
               />
             </p>
           ))}
-          {basic.linkedin && !websites.some((w) => (w.url || '').toLowerCase().includes('linkedin')) && (
+          {linkedin && (
             <p className="flex items-center justify-end gap-1">
               <Linkedin size={9} className="shrink-0" style={{ color: accent }} />
               <EditableLink
@@ -598,7 +598,7 @@ export default function TechTemplate({ resume, theme }) {
               />
             </p>
           )}
-          {basic.portfolio && !websites.some((w) => (w.url || '').toLowerCase().includes('portfolio')) && (
+          {portfolio && (
             <p className="flex items-center justify-end gap-1">
               <Globe size={9} className="shrink-0" style={{ color: accent }} />
               <EditableLink
@@ -613,396 +613,19 @@ export default function TechTemplate({ resume, theme }) {
       </header>
       <div style={{ backgroundColor: accent }} className="h-0.5 w-full mt-1 mb-2" />
 
-      {(basic.summary || basic.summary === '') && (
-        <div className="resume-block mt-3 rounded-md border-l-2 py-0.5 pl-2.5 text-justify text-[9.6px] leading-relaxed" style={{ borderColor: accent }}>
-          <EditableText
-            multiline
-            value={basic.summary}
-            onChange={(val) => setBasic({ summary: val })}
-            placeholder="Write professional summary..."
-            className="w-full"
-          />
-        </div>
-      )}
+      {lead && <div className="mt-3">{renderSummary()}</div>}
 
       <div className="mt-4 flex gap-6">
         {/* Main column */}
         <div className="min-w-0 flex-1 space-y-4">
-          {visibility.experience !== false && experience.length > 0 && (
-            <section className="resume-block">
-              <MainHead accent={accent} sectionKey="experience" sectionTitles={sectionTitles} onTitleChange={setSectionTitle}>Experience</MainHead>
-              <div className="space-y-3">
-                {experience.map((exp) => (
-                  <div key={exp.id} className="group/exp break-inside-avoid resume-block">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <p className="text-[10.6px] font-bold">
-                        <EditableText
-                          value={exp.role}
-                          onChange={(val) => updateItem('experience', exp.id, { role: val })}
-                          placeholder="Role"
-                        />
-                      </p>
-                      <span className="shrink-0 whitespace-nowrap text-[8.2px] font-medium text-slate-500" style={{ fontFamily: MONO }}>
-                        <EditableDate
-                          item={exp}
-                          onPatch={(patch) => updateItem('experience', exp.id, patch)}
-                        />
-                      </span>
-                    </div>
-                    <p className="text-[9.4px] font-semibold" style={{ color: accent }}>
-                      <EditableText
-                        value={exp.company}
-                        onChange={(val) => updateItem('experience', exp.id, { company: val })}
-                        placeholder="Company"
-                      />
-                      <span className="font-normal text-slate-500"> — </span>
-                      <EditableText
-                        value={exp.location}
-                        onChange={(val) => updateItem('experience', exp.id, { location: val })}
-                        placeholder="Location"
-                        className="font-normal text-slate-500"
-                      />
-                    </p>
-                    <div className="mt-1 space-y-[2.5px]">
-                      {(exp.bullets || []).map((b, i) => (
-                        <Bullet key={i} expId={exp.id} index={i} text={b} marker="▸" className="gap-1.5" markerClass="text-[7px]" markerStyle={{ color: accent }} />
-                      ))}
-                      <AddBulletButton expId={exp.id} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {visibility.projects !== false && projects.length > 0 && (
-            <section className="resume-block">
-              <MainHead accent={accent} sectionKey="projects" sectionTitles={sectionTitles} onTitleChange={setSectionTitle}>Projects</MainHead>
-              <div className="space-y-2.5">
-                {projects.map((p) => (
-                  <div key={p.id} className="break-inside-avoid resume-block">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <p className="text-[10px] font-bold">
-                        <EditableText
-                          value={p.title || p.name}
-                          onChange={(val) => updateItem('projects', p.id, { title: val, name: val })}
-                          placeholder="Project Title"
-                        />
-                      </p>
-                      <EditableLink
-                        url={p.link}
-                        accentColor={accent}
-                        onChange={(newUrl) => updateItem('projects', p.id, { link: typeof newUrl === 'string' ? newUrl : newUrl.url })}
-                        onDelete={() => updateItem('projects', p.id, { link: '' })}
-                        placeholder="Add link..."
-                        className="font-mono text-[8.4px] font-medium"
-                      />
-                    </div>
-                    {p.techStack && (
-                      <div className="text-[8.6px] font-semibold" style={{ color: accent }}>
-                        <EditableText
-                          value={p.techStack}
-                          onChange={(val) => updateItem('projects', p.id, { techStack: val })}
-                          placeholder="Tech Stack"
-                        />
-                      </div>
-                    )}
-                    {p.description && (
-                      <div className="text-justify text-[9.4px] whitespace-pre-line leading-relaxed">
-                        <EditableText
-                          multiline
-                          value={p.description}
-                          onChange={(val) => updateItem('projects', p.id, { description: val })}
-                          placeholder="Project description..."
-                        />
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-          {visibility.awards !== false && awards.length > 0 && (
-            <section className="resume-block">
-              <MainHead accent={accent} sectionKey="awards" sectionTitles={sectionTitles} onTitleChange={setSectionTitle}>Awards & Honors</MainHead>
-              <div className="space-y-2.5">
-                {awards.map((a) => (
-                  <div key={a.id} className="break-inside-avoid resume-block">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <p className="text-[10px] font-bold">
-                        <EditableText
-                          value={a.title}
-                          onChange={(val) => updateItem('awards', a.id, { title: val })}
-                          placeholder="Award Title"
-                        />
-                      </p>
-                      {a.date && (
-                        <span className="font-mono text-[8.2px] text-slate-500">
-                          <EditableText
-                            value={a.date}
-                            onChange={(val) => updateItem('awards', a.id, { date: val })}
-                            placeholder="Year"
-                          />
-                        </span>
-                      )}
-                    </div>
-                    {a.issuer && (
-                      <p className="text-[8.6px] font-semibold" style={{ color: accent }}>
-                        <EditableText
-                          value={a.issuer}
-                          onChange={(val) => updateItem('awards', a.id, { issuer: val })}
-                          placeholder="Issuer"
-                        />
-                      </p>
-                    )}
-                    {a.description && (
-                      <p className="text-[9.2px] text-slate-600 leading-relaxed whitespace-pre-line">{a.description}</p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {visibility.customSections !== false && customSections.length > 0 && (
-            <div className="space-y-4">
-              {customSections.map((cs) => (
-                <section key={cs.id} className="resume-block">
-                  <MainHead accent={accent} sectionKey={`custom_${cs.id}`} sectionTitles={{ [`custom_${cs.id}`]: cs.title }} onTitleChange={(_, v) => updateCustomSection(cs.id, { title: v })}>{cs.title}</MainHead>
-                  <div className="space-y-2.5">
-                    {(cs.items || []).map((item) => (
-                      <div key={item.id} className="break-inside-avoid resume-block">
-                        {(item.title || item.date) && (
-                          <div className="flex items-baseline justify-between gap-2">
-                            <p className="text-[10px] font-bold">
-                              <EditableText
-                                value={item.title}
-                                onChange={(val) => updateCustomItem(cs.id, item.id, { title: val })}
-                                placeholder="Title"
-                              />
-                            </p>
-                            <span className="font-mono text-[8.2px] text-slate-500">
-                              <EditableText
-                                value={item.date}
-                                onChange={(val) => updateCustomItem(cs.id, item.id, { date: val })}
-                                placeholder="Date"
-                              />
-                            </span>
-                          </div>
-                        )}
-                        {item.subtitle && (
-                          <p className="text-[8.6px] font-semibold" style={{ color: accent }}>
-                            <EditableText
-                              value={item.subtitle}
-                              onChange={(val) => updateCustomItem(cs.id, item.id, { subtitle: val })}
-                              placeholder="Subtitle"
-                            />
-                          </p>
-                        )}
-                        <p className="text-[9.2px] text-slate-600 leading-relaxed whitespace-pre-line">
-                          <EditableText
-                            multiline
-                            value={item.description}
-                            onChange={(val) => updateCustomItem(cs.id, item.id, { description: val })}
-                            placeholder="Description"
-                            className="w-full"
-                          />
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
-          )}
-
-          {visibility.references !== false && (
-            (references.mode === 'upon_request' && references.text?.trim()) ||
-            (references.mode === 'structured' && (references.items || []).length > 0)
-          ) && (
-            <section className="resume-block">
-              <MainHead accent={accent} sectionKey="references" sectionTitles={sectionTitles} onTitleChange={setSectionTitle}>References</MainHead>
-              {references.mode === 'upon_request' ? (
-                <p className="italic text-[9px] text-slate-600">
-                  {references.text || 'References available upon request'}
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[8.6px]">
-                  {(references.items || []).map((r) => (
-                    <div key={r.id} className="rounded border border-slate-200/80 p-2 space-y-0.5">
-                      <p className="font-bold text-slate-900">{r.name}</p>
-                      <p className="text-slate-600">{r.role}{r.company ? ` · ${r.company}` : ''}</p>
-                      {r.email && <p className="text-slate-500">{r.email}</p>}
-                      {r.phone && <p className="text-slate-500">{r.phone}</p>}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-          )}
+          {main.map((k) => SECTION_MAP[k].render())}
         </div>
 
-        {/* Side rail */}
-        <aside className="w-[185px] shrink-0 border-l border-slate-200 pl-4 space-y-4" style={{ borderColor: `${accent}35` }}>
-          {visibility.skills !== false && skillGroups.length > 0 && (
-            <section className="resume-block">
-              <RailHead accent={accent} sectionKey="skills" sectionTitles={sectionTitles} onTitleChange={setSectionTitle}>Skills</RailHead>
-              <div className="space-y-2">
-                {skillGroups.map((g) => (
-                  <div key={g.id} className="resume-block">
-                    <p className="text-[8.2px] font-bold uppercase tracking-[0.12em] text-slate-500">
-                      <EditableText
-                        value={g.label}
-                        onChange={(val) => renameSkillGroup(g.id, val)}
-                        placeholder="Category"
-                      />
-                    </p>
-                    <div className="mt-0.5 text-[8.6px] leading-relaxed text-slate-700">
-                      {g.items.map((item, idx) => (
-                        <span key={idx} className="inline-block mr-1">
-                          <EditableText
-                            value={item}
-                            onChange={(val) => updateSkill(g.id, idx, val)}
-                            placeholder="Skill"
-                          />
-                          {idx < g.items.length - 1 ? ', ' : ''}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {visibility.languages !== false && languages.length > 0 && (
-            <section className="resume-block">
-              <RailHead accent={accent} sectionKey="languages" sectionTitles={sectionTitles} onTitleChange={setSectionTitle}>Languages</RailHead>
-              <div className="space-y-1.5 text-[8.6px]">
-                {languages.map((l) => (
-                  <div key={l.id} className="flex items-center justify-between">
-                    <div>
-                      <p className="font-semibold text-slate-800">
-                        <EditableText
-                          value={l.name}
-                          onChange={(val) => updateItem('languages', l.id, { name: val })}
-                          placeholder="Language"
-                        />
-                      </p>
-                      {l.level && <p className="text-[7.6px] text-slate-500">{l.level}</p>}
-                    </div>
-                    <div className="flex items-center gap-1">
-                      {[1, 2, 3, 4, 5].map((dot) => (
-                        <span
-                          key={dot}
-                          className="h-1.5 w-1.5 rounded-full"
-                          style={{
-                            backgroundColor: (l.rating || 4) >= dot ? accent : '#e2e8f0',
-                          }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {visibility.education !== false && education.length > 0 && (
-            <section className="resume-block">
-              <RailHead accent={accent} sectionKey="education" sectionTitles={sectionTitles} onTitleChange={setSectionTitle}>Education</RailHead>
-              <div className="space-y-2">
-                {education.map((e) => (
-                  <div key={e.id} className="resume-block">
-                    <p className="text-[9px] font-bold leading-tight">
-                      <EditableText
-                        value={e.degree}
-                        onChange={(val) => updateItem('education', e.id, { degree: val })}
-                        placeholder="Degree"
-                      />
-                    </p>
-                    <p className="text-[8.8px] text-slate-600">
-                      <EditableText
-                        value={e.school}
-                        onChange={(val) => updateItem('education', e.id, { school: val })}
-                        placeholder="School"
-                      />
-                    </p>
-                    <p className="text-[8.2px]" style={{ color: accent, fontFamily: MONO }}>
-                      <EditableText
-                        value={e.gradYear}
-                        onChange={(val) => updateItem('education', e.id, { gradYear: val })}
-                        placeholder="Grad Year"
-                      />
-                    </p>
-                    {e.focus && (
-                      <p className="text-[8.4px] text-slate-500">
-                        <EditableText
-                          value={e.focus}
-                          onChange={(val) => updateItem('education', e.id, { focus: val })}
-                          placeholder="Focus"
-                        />
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {visibility.certifications !== false && certifications.length > 0 && (
-            <section className="resume-block">
-              <RailHead accent={accent} sectionKey="certifications" sectionTitles={sectionTitles} onTitleChange={setSectionTitle}>Certifications</RailHead>
-              <div className="space-y-1.5">
-                {certifications.map((c) => (
-                  <div key={c.id} className="resume-block">
-                    <p className="text-[8.8px] font-semibold leading-tight">
-                      <EditableText
-                        value={c.name}
-                        onChange={(val) => updateItem('certifications', c.id, { name: val })}
-                        placeholder="Certification"
-                      />
-                    </p>
-                    <p className="text-[8.2px] text-slate-500">
-                      <EditableText
-                        value={c.issuer}
-                        onChange={(val) => updateItem('certifications', c.id, { issuer: val })}
-                        placeholder="Issuer"
-                      />
-                      {c.year && <span> · </span>}
-                      <EditableText
-                        value={c.year}
-                        onChange={(val) => updateItem('certifications', c.id, { year: val })}
-                        placeholder="Year"
-                      />
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {visibility.hobbies !== false && hobbies.length > 0 && (
-            <section className="resume-block">
-              <RailHead accent={accent} sectionKey="hobbies" sectionTitles={sectionTitles} onTitleChange={setSectionTitle}>Hobbies</RailHead>
-              <div className="flex flex-wrap gap-1 text-[8.2px]">
-                {hobbies.map((h) => (
-                  <span key={h.id} className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-slate-700">
-                    <Heart size={8} style={{ color: accent }} />
-                    <EditableText
-                      value={h.name}
-                      onChange={(val) => updateItem('hobbies', h.id, { name: val })}
-                      placeholder="Hobby"
-                    />
-                  </span>
-                ))}
-              </div>
-            </section>
-          )}
-        </aside>
+        {/* Side rail: a div, because print CSS hides every <aside> */}
+        <div className="w-[200px] shrink-0 border-l border-slate-200 pl-4 space-y-4" style={{ borderColor: `${accent}35` }}>
+          {column('side').map((k) => SECTION_MAP[k].render())}
+        </div>
       </div>
     </div>
   )
 }
-
-
