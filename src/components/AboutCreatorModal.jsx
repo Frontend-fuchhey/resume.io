@@ -26,31 +26,31 @@ const SOCIALS = [
     label: "LinkedIn",
     icon: Linkedin,
     href: "https://www.linkedin.com/in/shrawan-karki-187706428/",
-    color: "#0A66C2",
+    color: "#1A1A1A",
   },
   {
     label: "Twitter",
     icon: Twitter,
     href: "https://x.com/pratyushkarki6",
-    color: "#1DA1F2",
+    color: "#1A1A1A",
   },
   {
     label: "Facebook",
     icon: Facebook,
     href: "https://www.facebook.com/pratyush.karki.59180",
-    color: "#1877F2",
+    color: "#1A1A1A",
   },
   {
     label: "Instagram",
     icon: Instagram,
     href: "https://www.instagram.com/prasar_7/",
-    color: "#E1306C",
+    color: "#1A1A1A",
   },
   {
     label: "Email",
     icon: Mail,
     href: "mailto:pratyushkarki6@gmail.com",
-    color: "#FF5E1A",
+    color: "#1A1A1A",
   },
 ];
 
@@ -183,7 +183,7 @@ export function AboutCreatorModal({ open, onClose }) {
                   </p>
 
                   <p className="text-[10px] text-gray-400 mb-2.5">
-                    resume.io &mdash; ATS Resume Studio
+                    ResumeWave
                   </p>
 
                   {/* Highlight badges */}
@@ -232,10 +232,7 @@ export function AboutCreatorModal({ open, onClose }) {
                 href="https://shrawankarki.com.np/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group mb-3.5 flex w-full items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium text-white transition-all duration-200 hover:shadow-[0_8px_24px_rgba(255,94,26,0.36)] active:scale-[0.98]"
-                style={{
-                  background: "linear-gradient(135deg,#FF5E1A 0%,#FF7A40 100%)",
-                }}
+                className="group btn-outline mb-3.5 w-full"
               >
                 <ExternalLink
                   size={14}
@@ -278,7 +275,7 @@ export function AboutCreatorModal({ open, onClose }) {
 
               {/* ── Footer ── */}
               <p className="text-center text-[10px] text-[#C0BAB2]">
-                Built with love in Nepal &middot; resume.io v1.0
+                Built with love in Nepal &middot; ResumeWave
               </p>
             </div>
           </motion.div>
