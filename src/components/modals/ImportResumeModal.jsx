@@ -1,5 +1,4 @@
 import { useState, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import {
   FileUp,
   FileText,
@@ -7,7 +6,6 @@ import {
   Sparkles,
   CheckCircle2,
   AlertCircle,
-  X,
   Briefcase,
   GraduationCap,
   Tag,
@@ -18,6 +16,7 @@ import {
 import { parseResumeFile } from '../../lib/parser/resumeParser'
 import { useResumeStore } from '../../store/useResumeStore'
 import { toast } from '../../store/useUIStore'
+import { Modal } from '../ui/Modal'
 
 export function ImportResumeModal({ open, onClose, onImportSuccess }) {
   const [dragActive, setDragActive] = useState(false)
