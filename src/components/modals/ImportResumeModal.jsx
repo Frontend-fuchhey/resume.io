@@ -97,37 +97,27 @@ export function ImportResumeModal({ open, onClose, onImportSuccess }) {
   const data = parseResult?.resumeData
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
-      <AnimatePresence>
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 8 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 8 }}
-          transition={{ duration: 0.18 }}
-          className="relative flex flex-col w-full max-w-xl max-h-[90vh] overflow-hidden rounded-2xl border border-[#E8E4DC] bg-white shadow-2xl"
-        >
-          {/* Modal Header */}
-          <div className="flex items-center justify-between border-b border-[#E8E4DC] px-6 py-4 bg-[#FBF9F5]">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF3EB] text-[#FF5E1A]">
-                <FileUp size={20} />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-[#1A1A1A]">Import & Edit Existing CV</h3>
-                <p className="text-xs text-[#666055]">Upload PDF or DOCX to auto-populate into live studio</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={handleClose}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#666055] hover:bg-[#F5F2EC] hover:text-[#1A1A1A] transition-colors"
-            >
-              <X size={18} />
+    <Modal
+      title="Import your CV"
+      subtitle="Upload a PDF or DOCX and we fill in the editor for you"
+      icon={FileUp}
+      onClose={handleClose}
+      className="max-w-xl"
+      footer={
+        <>
+          <button type="button" onClick={handleClose} className="btn-outline !px-4 !py-1.5 !text-xs">
+            Cancel
+          </button>
+          {parseResult && (
+            <button type="button" onClick={handleConfirmImport} className="btn-primary !px-4 !py-1.5 !text-xs">
+              <span>Open in editor</span>
+              <ArrowRight size={14} />
             </button>
-          </div>
-
-          {/* Modal Body */}
-          <div className="flex-1 overflow-y-auto p-6 space-y-4">
+          )}
+        </>
+      }
+    >
+      <div className="space-y-4">
             {!parseResult ? (
               <>
                 {/* Drag and Drop Zone */}
@@ -139,6 +129,14 @@ export function ImportResumeModal({ open, onClose, onImportSuccess }) {
                   onDragLeave={() => setDragActive(false)}
                   onDrop={handleDrop}
                   onClick={() => fileInputRef.current?.click()}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Choose a PDF or DOCX file"
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Enter' && e.key !== ' ') return
+                    e.preventDefault()
+                    fileInputRef.current?.click()
+                  }}
                   className={`group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center cursor-pointer transition-all ${
                     dragActive
                       ? 'border-[#FF5E1A] bg-[#FFF3EB]/60 scale-[0.99]'
@@ -227,8 +225,9 @@ export function ImportResumeModal({ open, onClose, onImportSuccess }) {
 
                 {/* Editable Resume Title */}
                 <div>
-                  <label className="text-xs font-semibold text-[#1A1A1A]">Resume Title in Studio</label>
+                  <label htmlFor="import-title" className="text-xs font-semibold text-[#1A1A1A]">Resume title</label>
                   <input
+                    id="import-title"
                     type="text"
                     value={customTitle}
                     onChange={(e) => setCustomTitle(e.target.value)}
@@ -287,31 +286,7 @@ export function ImportResumeModal({ open, onClose, onImportSuccess }) {
               </div>
             )}
           </div>
-
-          {/* Modal Footer */}
-          <div className="flex items-center justify-between border-t border-[#E8E4DC] px-6 py-4 bg-[#FBF9F5]">
-            <button
-              type="button"
-              onClick={handleClose}
-              className="rounded-lg border border-[#E8E4DC] bg-white px-4 py-2 text-xs font-semibold text-[#666055] hover:bg-[#F5F2EC] hover:text-[#1A1A1A] transition-colors"
-            >
-              Cancel
-            </button>
-
-            {parseResult && (
-              <button
-                type="button"
-                onClick={handleConfirmImport}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF5E1A] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#E04D0E] active:scale-[0.98] transition-all"
-              >
-                <span>Load into Live Studio</span>
-                <ArrowRight size={14} />
-              </button>
-            )}
-          </div>
-        </motion.div>
-      </AnimatePresence>
-    </div>
+    </Modal>
   )
 }
 
