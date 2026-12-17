@@ -3,20 +3,10 @@ import { useResumeStore } from '../../store/useResumeStore'
 import { clamp } from '../../lib/utils'
 import { FloatingCanvasToolbar } from '../editor/FloatingCanvasToolbar'
 
-import AtsStudioTemplate from './templates/AtsStudioTemplate'
-import ClassicTemplate from './templates/ClassicTemplate'
-import TechTemplate from './templates/TechTemplate'
-import ExecutiveTemplate from './templates/ExecutiveTemplate'
+import { TEMPLATE_COMPONENTS } from './templates'
 
 export const PAGE_W = 794 // A4 @ 96dpi
 export const LETTER_W = 816 // US Letter @ 96dpi
-
-const TEMPLATES = {
-  'ats-studio': AtsStudioTemplate,
-  classic: ClassicTemplate,
-  tech: TechTemplate,
-  exec: ExecutiveTemplate,
-}
 
 const SHADOW_MAP = {
   none: 'shadow-none',
@@ -37,11 +27,52 @@ const OUTLINE_MAP = {
   accent: 'border-2 border-[#FF5E1A]/50',
 }
 
+/** Sections grouped by column, with the entries and bullets that may not split across pages. */
+function printColumns(root) {
+  const box = root.getBoundingClientRect()
+  const scale = root.offsetHeight / box.height // undo the zoom transform
+  const span = (n) => {
+    const r = n.getBoundingClientRect()
+    return [Math.round((r.top - box.top) * scale), Math.round((r.bottom - box.top) * scale)]
+  }
+  const columns = new Map()
+  for (const section of root.querySelectorAll('section')) {
+    const left = Math.round(section.getBoundingClientRect().left)
+    if (!columns.has(left)) columns.set(left, { end: 0, kept: [] })
+    const column = columns.get(left)
+    column.end = Math.max(column.end, span(section)[1])
+    for (const n of section.querySelectorAll('*')) {
+      if (n.matches('[class~="group/bullet"]') || getComputedStyle(n).breakInside === 'avoid') column.kept.push(span(n))
+    }
+  }
+  return [...columns.values()]
+}
+
+/** Where one column breaks: an entry that would straddle a page edge moves down whole. */
+function columnBreaks({ end, kept }, pad, perPage) {
+  const breaks = []
+  for (let start = pad; end - start > perPage + 2; ) {
+    let next = start + perPage
+    for (let moved = true; moved; ) {
+      moved = false
+      for (const [top, bottom] of kept) {
+        if (top > start && top < next && bottom > next) {
+          next = top
+          moved = true
+        }
+      }
+    }
+    breaks.push(next)
+    start = next
+  }
+  return breaks
+}
+
 export function PreviewPane({ onDownload, isDownloading, onOpenImport, onOpenHistory }) {
   const resume = useResumeStore()
   const templateId = resume.templateId || 'ats-studio'
   const formatting = resume.formatting || {}
-  const Template = TEMPLATES[templateId] || AtsStudioTemplate
+  const Template = TEMPLATE_COMPONENTS[templateId] || TEMPLATE_COMPONENTS['ats-studio']
 
   const wrapRef = useRef(null)
   const innerRef = useRef(null)
@@ -49,6 +80,7 @@ export function PreviewPane({ onDownload, isDownloading, onOpenImport, onOpenHis
   const [fitScale, setFitScale] = useState(0.48)
   const [zoomSetting, setZoomSetting] = useState('Fit')
   const [naturalH, setNaturalH] = useState(1123)
+  const [printBox, setPrintBox] = useState({ height: 1123, pad: 0 })
 
   const isLetter = formatting.canvasDimensions === 'Letter'
   const pageWidth = isLetter ? LETTER_W : PAGE_W
