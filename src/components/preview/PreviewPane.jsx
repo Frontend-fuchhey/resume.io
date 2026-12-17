@@ -88,7 +88,17 @@ export function PreviewPane({ onDownload, isDownloading, onOpenImport, onOpenHis
 
   const measure = useCallback(() => {
     const el = innerRef.current
-    if (el) setNaturalH(el.offsetHeight)
+    if (!el) return
+    setNaturalH(el.offsetHeight)
+    // Page count uses the printed height: hide editor-only chrome for one synchronous read.
+    const chrome = [...el.querySelectorAll('[data-html2canvas-ignore="true"]')].map((n) => [n, n.style.display])
+    chrome.forEach(([n]) => (n.style.display = 'none'))
+    const height = el.offsetHeight
+    const pad = parseFloat(getComputedStyle(el.lastElementChild).paddingBottom) || 0
+    const columns = printColumns(el)
+    chrome.forEach(([n, display]) => (n.style.display = display))
+    const next = { height, pad, columns }
+    setPrintBox((b) => (JSON.stringify(b) === JSON.stringify(next) ? b : next))
   }, [])
 
   useLayoutEffect(measure, [measure, templateId, resume])
@@ -96,10 +106,10 @@ export function PreviewPane({ onDownload, isDownloading, onOpenImport, onOpenHis
   useEffect(() => {
     const el = innerRef.current
     if (!el || typeof ResizeObserver === 'undefined') return undefined
-    const ro = new ResizeObserver(() => setNaturalH(el.offsetHeight))
+    const ro = new ResizeObserver(measure)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [])
+  }, [measure])
 
   useEffect(() => {
     const el = wrapRef.current
@@ -122,20 +132,18 @@ export function PreviewPane({ onDownload, isDownloading, onOpenImport, onOpenHis
   else if (zoomSetting === '100%') scale = 1.0
   else scale = fitScale
 
-  const overflows = naturalH > pageMinHeight + 6
-
   // Canvas styling classes from Right Toolbar
   const shadowClass = SHADOW_MAP[formatting.canvasShadow || 'subtle']
   const shapeClass = SHAPE_MAP[formatting.canvasShape || 'sharp']
   const outlineClass = OUTLINE_MAP[formatting.canvasOutline || 'none']
 
-  const pageCount = Math.max(1, Math.ceil(naturalH / pageMinHeight))
-  const pageBreaks = []
-  if (overflows) {
-    for (let p = 1; p < pageCount; p++) {
-      pageBreaks.push(p * pageMinHeight)
-    }
-  }
+  // Every printed page repeats the template padding. Still an estimate, mimicking the print engine.
+  const perPage = pageMinHeight - 2 * printBox.pad
+  const plain = Math.ceil((printBox.height - 2 * printBox.pad - 2) / perPage)
+  const perColumn = (printBox.columns || []).map((c) => columnBreaks(c, printBox.pad, perPage))
+  const longest = perColumn.reduce((a, b) => (b.length > a.length ? b : a), [])
+  const pageCount = Math.max(1, plain, longest.length + 1)
+  const pageBreaks = Array.from({ length: pageCount - 1 }, (_, i) => longest[i] ?? printBox.pad + (i + 1) * perPage)
 
   return (
     <div className="relative flex h-full min-w-0 flex-col bg-[#FBF9F5]">
