@@ -137,48 +137,38 @@ export function SavedResumesModal({ open, onClose, onSelectResume, onCreateNew, 
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
-      <AnimatePresence>
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 8 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 8 }}
-          transition={{ duration: 0.18 }}
-          className="relative flex flex-col w-full max-w-2xl max-h-[85vh] overflow-hidden rounded-2xl border border-[#E8E4DC] bg-white shadow-2xl"
-        >
-          {/* Header */}
-          <div className="flex items-center justify-between border-b border-[#E8E4DC] px-6 py-4 bg-[#FBF9F5]">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF3EB] text-[#FF5E1A]">
-                <FolderOpen size={20} />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-[#1A1A1A]">My Resumes & History</h3>
-                <p className="text-xs text-[#666055]">Manage, switch, or duplicate your saved CV versions</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleCreateNew}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF5E1A] px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#E04D0E] transition-colors"
-              >
-                <Plus size={14} />
-                <span>+ Create New</span>
-              </button>
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-[#666055] hover:bg-[#F5F2EC] hover:text-[#1A1A1A] transition-colors"
-              >
-                <X size={18} />
-              </button>
-            </div>
-          </div>
-
-          {/* Body */}
-          <div className="flex-1 overflow-y-auto p-6">
+    <Modal
+      title="My resumes"
+      subtitle="Open, rename, duplicate or delete your saved versions"
+      icon={FolderOpen}
+      onClose={onClose}
+      className="max-w-2xl"
+      actions={
+        <button type="button" onClick={handleCreateNew} className="btn-primary !px-3.5 !py-1.5 !text-xs">
+          <Plus size={13} />
+          <span>
+            New<span className="hidden sm:inline"> resume</span>
+          </span>
+        </button>
+      }
+      footer={
+        <>
+          <span>
+            {resumes.length} saved in this browser
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              onClose()
+              navigate('/resumes')
+            }}
+            className="font-semibold text-[#1A1A1A] underline decoration-[#FF5E1A] decoration-2 underline-offset-4"
+          >
+            Open the full page
+          </button>
+        </>
+      }
+    >
             {resumes.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FFF3EB] text-[#FF5E1A] mb-3">
@@ -192,7 +182,7 @@ export function SavedResumesModal({ open, onClose, onSelectResume, onCreateNew, 
                   <button
                     type="button"
                     onClick={handleCreateNew}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF5E1A] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#E04D0E] transition-all"
+                    className="btn-primary !px-4 !py-1.5 !text-xs"
                   >
                     <Plus size={14} />
                     <span>Create New Resume</span>
@@ -204,7 +194,7 @@ export function SavedResumesModal({ open, onClose, onSelectResume, onCreateNew, 
                         onClose()
                         onOpenImport()
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E8E4DC] bg-white px-4 py-2 text-xs font-semibold text-[#1A1A1A] hover:bg-[#F5F2EC] transition-all"
+                      className="btn-outline !px-4 !py-1.5 !text-xs"
                     >
                       <span>Import PDF / DOCX</span>
                     </button>
@@ -231,17 +221,22 @@ export function SavedResumesModal({ open, onClose, onSelectResume, onCreateNew, 
                       key={rec.id}
                       className={`group relative flex flex-col justify-between rounded-xl border p-4 transition-all ${
                         isActive
-                          ? 'border-[#FF5E1A] bg-[#FFF8F5] shadow-md ring-1 ring-[#FF5E1A]/30'
+                          ? 'border-[#1A1A1A] bg-white shadow-md ring-1 ring-[#1A1A1A]'
                           : 'border-[#E8E4DC] bg-white hover:border-[#D6D0C5] hover:shadow-card'
                       }`}
                     >
                       <div>
+                        <div className="mb-3 flex justify-center rounded-xl bg-[#F2EFEA] py-3">
+                          <div className="overflow-hidden rounded bg-white shadow-card">
+                            <TemplateThumb id={template} accent={data.formatting?.accentColor} width={120} resume={data} />
+                          </div>
+                        </div>
                         {/* Top Bar: Active badge & template */}
                         <div className="flex items-center justify-between gap-2 pb-2">
                           <span
                             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                               isActive
-                                ? 'bg-[#FF5E1A] text-white'
+                                ? 'bg-[#FFF3EB] text-[#C2410C]'
                                 : 'bg-[#F5F2EC] text-[#666055]'
                             }`}
                           >
@@ -255,7 +250,7 @@ export function SavedResumesModal({ open, onClose, onSelectResume, onCreateNew, 
                           </span>
 
                           <span className="text-[10px] font-mono text-[#8C857B] capitalize">
-                            {template.replace('-', ' ')}
+                            {TEMPLATE_BY_ID[template]?.name || template}
                           </span>
                         </div>
 
@@ -270,7 +265,10 @@ export function SavedResumesModal({ open, onClose, onSelectResume, onCreateNew, 
                                 onChange={(e) => setTempTitle(e.target.value)}
                                 onKeyDown={(e) => {
                                   if (e.key === 'Enter') saveRename(rec, e)
-                                  if (e.key === 'Escape') setEditingTitleId(null)
+                                  if (e.key === 'Escape') {
+                                    e.preventDefault() // keep the dialog open
+                                    setEditingTitleId(null)
+                                  }
                                 }}
                                 className="w-full rounded border border-[#FF5E1A] px-2 py-1 text-xs font-semibold text-[#1A1A1A] outline-none"
                               />
@@ -295,7 +293,8 @@ export function SavedResumesModal({ open, onClose, onSelectResume, onCreateNew, 
                                 type="button"
                                 onClick={(e) => startRename(rec, e)}
                                 title="Rename resume"
-                                className="opacity-0 group-hover/title:opacity-100 p-0.5 text-[#8C857B] hover:text-[#1A1A1A] transition-opacity"
+                                aria-label="Rename resume"
+                                className="opacity-0 group-hover/title:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 p-0.5 text-[#8C857B] hover:text-[#1A1A1A] transition-opacity"
                               >
                                 <Edit2 size={12} />
                               </button>
@@ -359,6 +358,7 @@ export function SavedResumesModal({ open, onClose, onSelectResume, onCreateNew, 
                               type="button"
                               onClick={(e) => handleDuplicate(rec, e)}
                               title="Duplicate resume"
+                              aria-label="Duplicate resume"
                               className="flex h-7 w-7 items-center justify-center rounded-lg text-[#666055] hover:bg-[#F5F2EC] hover:text-[#1A1A1A] transition-colors"
                             >
                               <Copy size={13} />
@@ -372,6 +372,7 @@ export function SavedResumesModal({ open, onClose, onSelectResume, onCreateNew, 
                                 setDeleteConfirmId(rec.id)
                               }}
                               title="Delete resume"
+                              aria-label="Delete resume"
                               className="flex h-7 w-7 items-center justify-center rounded-lg text-[#666055] hover:bg-rose-50 hover:text-rose-600 transition-colors"
                             >
                               <Trash2 size={13} />
@@ -383,7 +384,7 @@ export function SavedResumesModal({ open, onClose, onSelectResume, onCreateNew, 
                               onClick={() => handleLoadResume(rec)}
                               className={`ml-1 inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
                                 isActive
-                                  ? 'bg-[#FF5E1A]/10 text-[#FF5E1A]'
+                                  ? 'border border-[#1A1A1A] text-[#1A1A1A]'
                                   : 'bg-[#1A1A1A] text-white hover:bg-[#33302B]'
                               }`}
                             >
@@ -398,22 +399,7 @@ export function SavedResumesModal({ open, onClose, onSelectResume, onCreateNew, 
                 })}
               </div>
             )}
-          </div>
-
-          {/* Footer */}
-          <div className="flex items-center justify-between border-t border-[#E8E4DC] px-6 py-3 bg-[#FBF9F5] text-xs text-[#666055]">
-            <span>{resumes.length} saved resume{resumes.length !== 1 ? 's' : ''} in localStorage</span>
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-[#E8E4DC] bg-white px-3 py-1.5 text-xs font-semibold text-[#1A1A1A] hover:bg-[#F5F2EC]"
-            >
-              Close
-            </button>
-          </div>
-        </motion.div>
-      </AnimatePresence>
-    </div>
+    </Modal>
   )
 }
 
