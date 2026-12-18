@@ -1,12 +1,10 @@
 import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import {
   Clock,
   Copy,
   FileText,
   Plus,
   Trash2,
-  X,
   Check,
   CheckCircle2,
   Calendar,
@@ -25,6 +23,10 @@ import {
 } from '../../lib/resumeHistory'
 import { useResumeStore } from '../../store/useResumeStore'
 import { toast } from '../../store/useUIStore'
+import { navigate } from '../../lib/router'
+import { Modal } from '../ui/Modal'
+import { TEMPLATE_BY_ID } from '../../config/templates'
+import { TemplateThumb } from '../templates/TemplateThumb'
 
 /** Format ISO timestamp to relative time or date */
 function formatTimeAgo(isoString) {
