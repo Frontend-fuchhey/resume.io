@@ -35,7 +35,11 @@ export function BasicForm() {
       setBasic({ avatar: canvas.toDataURL('image/jpeg', 0.85) })
       URL.revokeObjectURL(url)
     }
-    reader.readAsDataURL(file)
+    img.onerror = () => {
+      URL.revokeObjectURL(url)
+      toast('Could not read that image', 'error')
+    }
+    img.src = url
   }
 
   const removeAvatar = () => {
@@ -48,7 +52,7 @@ export function BasicForm() {
       {/* Avatar / Photo Uploader */}
       <div className="rounded-lg border border-[#E8E4DC] bg-[#FBF9F5]/70 p-3 space-y-3">
         {/* ATS Warning Box */}
-        <div className="flex items-start gap-2 rounded-lg border border-amber-200/80 bg-amber-50/90 p-2.5 text-[11px] text-amber-900 shadow-sm">
+        <div className="flex items-start gap-2 rounded-lg border border-[#E8E4DC] bg-white p-2.5 text-[11px] text-[#403D39]">
           <AlertTriangle size={15} className="mt-0.5 shrink-0 text-amber-600" />
           <div className="flex-1 leading-snug">
             <span className="font-semibold">ATS Compliance Warning:</span> Standard US/EU screeners may fail to parse resumes containing photos.
@@ -79,9 +83,9 @@ export function BasicForm() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1 rounded border border-[#E8E4DC] bg-white px-2 py-1 text-[11px] font-medium text-[#1A1A1A] hover:bg-[#F5F2EC] transition-colors"
+                className="btn-outline !gap-1 !px-3 !py-1 !text-[11px]"
               >
-                <Camera size={12} className="text-[#FF5E1A]" />
+                <Camera size={12} />
                 {basic.avatar ? 'Change photo' : 'Upload photo'}
               </button>
               {basic.avatar && (
