@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { AlertTriangle, Camera, Image as ImageIcon, Trash2 } from 'lucide-react'
 import { useResumeStore } from '../../store/useResumeStore'
+import { toast } from '../../store/useUIStore'
 import { Field, TextInput, Toggle } from '../ui/fields'
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -19,9 +20,20 @@ export function BasicForm() {
   const handleImageUpload = (e) => {
     const file = e.target.files?.[0]
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => {
-      setBasic({ avatar: reader.result })
+    // Downscaled: a full camera photo as a data URL fills localStorage.
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      const scale = Math.min(1, 512 / Math.max(img.width, img.height)) || 1
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.round(img.width * scale) || 512
+      canvas.height = Math.round(img.height * scale) || 512
+      const ctx = canvas.getContext('2d')
+      ctx.fillStyle = '#fff' // JPEG has no transparency
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+      setBasic({ avatar: canvas.toDataURL('image/jpeg', 0.85) })
+      URL.revokeObjectURL(url)
     }
     reader.readAsDataURL(file)
   }
