@@ -19,9 +19,9 @@ export function EducationManager() {
         <button
           type="button"
           onClick={add}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#E8E4DC] bg-white/60 py-6 text-sm font-medium text-[#666055] hover:border-[#FF5E1A]/60 hover:bg-[#FFF3EB]/50 hover:text-[#FF5E1A] transition-all"
+          className="btn-outline w-full !py-2 !text-xs"
         >
-          <Plus size={16} className="text-[#FF5E1A]" />
+          <Plus size={16} />
           Add Education Degree
         </button>
       ) : (
@@ -42,9 +42,9 @@ export function EducationManager() {
           <button
             type="button"
             onClick={add}
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#E8E4DC] bg-white py-2.5 text-xs font-semibold text-[#666055] hover:border-[#FF5E1A]/70 hover:bg-[#FFF3EB]/40 hover:text-[#FF5E1A] transition-colors"
+            className="btn-outline w-full !py-2 !text-xs"
           >
-            <Plus size={14} /> + Add One More
+            <Plus size={14} /> Add One More
           </button>
         </>
       )}
@@ -68,7 +68,7 @@ function EduRow(props) {
         <button
           type="button"
           onPointerDown={(e) => controls.start(e)}
-          className="cursor-grab touch-none rounded p-0.5 text-[#B5AFA6] hover:text-[#1A1A1A] active:cursor-grabbing"
+          className="cursor-grab touch-none rounded p-0.5 text-[#8C857B] hover:text-[#1A1A1A] active:cursor-grabbing"
           aria-label="Drag to reorder"
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
