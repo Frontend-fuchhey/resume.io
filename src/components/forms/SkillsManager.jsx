@@ -18,9 +18,9 @@ export function SkillsManager() {
         <button
           type="button"
           onClick={addGroup}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#E8E4DC] bg-white/60 py-6 text-sm font-medium text-[#666055] hover:border-[#FF5E1A]/60 hover:bg-[#FFF3EB]/50 hover:text-[#FF5E1A] transition-all"
+          className="btn-outline w-full !py-2 !text-xs"
         >
-          <Plus size={16} className="text-[#FF5E1A]" />
+          <Plus size={16} />
           Add Skill Category
         </button>
       ) : (
@@ -58,9 +58,9 @@ export function SkillsManager() {
           <button
             type="button"
             onClick={addGroup}
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#E8E4DC] bg-white py-2.5 text-xs font-semibold text-[#666055] hover:border-[#FF5E1A]/70 hover:bg-[#FFF3EB]/40 hover:text-[#FF5E1A] transition-colors"
+            className="btn-outline w-full !py-2 !text-xs"
           >
-            <Plus size={14} /> + Add One More
+            <Plus size={14} /> Add One More
           </button>
         </>
       )}
@@ -84,7 +84,7 @@ function SkillTagEditor({ tags, gid, updateSkill, removeSkill }) {
       <button
         type="button"
         onClick={() => addSkill(gid)}
-        className="inline-flex h-6.5 px-2 items-center gap-1 rounded-full border border-dashed border-[#E8E4DC] bg-[#FBF9F5] text-[11px] font-medium text-[#666055] hover:border-[#FF5E1A]/60 hover:text-[#FF5E1A] transition-colors"
+        className="inline-flex h-6.5 px-2 items-center gap-1 rounded-full border border-[#DDD7CC] bg-white text-[11px] font-medium text-[#403D39] hover:border-[#1A1A1A] transition-colors"
         title="Add tag"
       >
         <Plus size={11} />
@@ -113,7 +113,7 @@ function SkillPill({ value, onChange, onRemove }) {
         type="button"
         onClick={onRemove}
         aria-label="Remove tag"
-        className="ml-0.5 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full text-[#B5AFA6] hover:bg-rose-100 hover:text-rose-600 transition-colors"
+        className="ml-0.5 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full text-[#8C857B] hover:bg-rose-100 hover:text-rose-600 transition-colors"
       >
         <Trash2 size={10} />
       </button>
