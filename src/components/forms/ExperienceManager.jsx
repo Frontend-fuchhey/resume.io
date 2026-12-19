@@ -1,8 +1,6 @@
-import { useRef } from 'react'
 import { Reorder, useDragControls } from 'framer-motion'
 import { Briefcase, ChevronDown, ChevronUp, GripVertical, Plus, Trash2 } from 'lucide-react'
 import { useResumeStore } from '../../store/useResumeStore'
-import { RichTextToolbar } from './RichTextToolbar'
 import { ArrowButton } from '../ui/primitives'
 import { Field, TextInput } from '../ui/fields'
 import { ConfirmDelete } from '../ui/ConfirmDelete'
@@ -23,9 +21,9 @@ export function ExperienceManager() {
         <button
           type="button"
           onClick={add}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#E8E4DC] bg-white/60 py-6 text-sm font-medium text-[#666055] hover:border-[#FF5E1A]/60 hover:bg-[#FFF3EB]/50 hover:text-[#FF5E1A] transition-all"
+          className="btn-outline w-full !py-2 !text-xs"
         >
-          <Plus size={16} className="text-[#FF5E1A]" />
+          <Plus size={16} />
           Add Employment Position
         </button>
       ) : (
@@ -47,9 +45,9 @@ export function ExperienceManager() {
           <button
             type="button"
             onClick={add}
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#E8E4DC] bg-white py-2.5 text-xs font-semibold text-[#666055] hover:border-[#FF5E1A]/70 hover:bg-[#FFF3EB]/40 hover:text-[#FF5E1A] transition-colors"
+            className="btn-outline w-full !py-2 !text-xs"
           >
-            <Plus size={14} /> + Add One More
+            <Plus size={14} /> Add One More
           </button>
         </>
       )}
@@ -73,7 +71,6 @@ function ExperienceItem(props) {
 }
 
 function ExperienceCard({ item, index, total, onPatch, onRemove, onMove, onBullets, controls }) {
-  const activeBulletRef = useRef(null)
   const bullets = item.bullets && item.bullets.length > 0 ? item.bullets : ['']
   const isCurrent = Boolean(item.current)
 
@@ -101,7 +98,7 @@ function ExperienceCard({ item, index, total, onPatch, onRemove, onMove, onBulle
         <button
           type="button"
           onPointerDown={(e) => controls.start(e)}
-          className="cursor-grab touch-none rounded p-0.5 text-[#B5AFA6] hover:text-[#1A1A1A] active:cursor-grabbing"
+          className="cursor-grab touch-none rounded p-0.5 text-[#8C857B] hover:text-[#1A1A1A] active:cursor-grabbing"
           aria-label="Drag to reorder"
         >
           <GripVertical size={15} />
@@ -151,7 +148,7 @@ function ExperienceCard({ item, index, total, onPatch, onRemove, onMove, onBulle
         </Field>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center mt-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center mt-3">
         <div className="flex flex-col gap-1">
           <label className="text-xs font-medium text-gray-700">Start Date</label>
           <input
