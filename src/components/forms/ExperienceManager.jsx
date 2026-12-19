@@ -150,22 +150,22 @@ function ExperienceCard({ item, index, total, onPatch, onRemove, onMove, onBulle
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center mt-3">
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-gray-700">Start Date</label>
+          <label className="text-xs font-medium text-[#1A1A1A]">Start Date</label>
           <input
             type="date"
             value={item.startDate ? (item.startDate.length === 7 ? `${item.startDate}-01` : item.startDate) : ''}
-            onChange={(e) => onPatch({ startDate: e.target.value })}
+            onChange={(e) => onPatch({ startDate: e.target.value, dateStr: '' })}
             className="input-field"
           />
         </div>
-        <div className="flex flex-col gap-1 md:col-span-2">
+        <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-medium text-gray-700">End Date</label>
-            <label className="flex items-center gap-1.5 text-xs text-gray-500 cursor-pointer">
+            <label className="text-xs font-medium text-[#1A1A1A]">End Date</label>
+            <label className="flex items-center gap-1.5 text-xs text-[#666055] cursor-pointer">
               <input
                 type="checkbox"
                 checked={isCurrent}
-                onChange={(e) => onPatch({ current: e.target.checked })}
+                onChange={(e) => onPatch({ current: e.target.checked, dateStr: '' })}
                 className="toggle-checkbox"
               />
               <span>Current</span>
@@ -175,7 +175,7 @@ function ExperienceCard({ item, index, total, onPatch, onRemove, onMove, onBulle
             type="date"
             disabled={isCurrent}
             value={isCurrent ? '' : (item.endDate ? (item.endDate.length === 7 ? `${item.endDate}-01` : item.endDate) : '')}
-            onChange={(e) => onPatch({ endDate: e.target.value })}
+            onChange={(e) => onPatch({ endDate: e.target.value, dateStr: '' })}
             className="input-field"
           />
         </div>
@@ -183,14 +183,10 @@ function ExperienceCard({ item, index, total, onPatch, onRemove, onMove, onBulle
 
       {/* Inline Rich Text Toolbar & Bullets */}
       <div className="mt-3 rounded-lg border border-[#E8E4DC] bg-[#FBF9F5]/80 p-2.5">
-        <div className="mb-2 flex items-center justify-between">
+        <div className="mb-2">
           <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#666055]">
             Key Responsibilities & Achievements
           </span>
-          <RichTextToolbar
-            textareaRef={activeBulletRef}
-            className="scale-90 origin-right"
-          />
         </div>
 
         <div className="space-y-2">
@@ -198,7 +194,6 @@ function ExperienceCard({ item, index, total, onPatch, onRemove, onMove, onBulle
             <div key={i} className="group flex items-start gap-1.5">
               <span className="mt-2 text-xs text-[#FF5E1A]">▪</span>
               <textarea
-                ref={i === 0 ? activeBulletRef : undefined}
                 value={b}
                 rows={2}
                 onChange={(e) => updateBullet(i, e.target.value)}
@@ -208,7 +203,7 @@ function ExperienceCard({ item, index, total, onPatch, onRemove, onMove, onBulle
                 type="button"
                 onClick={() => removeBullet(i)}
                 title="Remove bullet"
-                className="mt-1.5 p-1 text-[#B5AFA6] hover:text-rose-600 transition-colors opacity-60 hover:opacity-100"
+                className="mt-1.5 p-1 text-[#8C857B] hover:text-rose-600 transition-colors opacity-60 hover:opacity-100"
               >
                 <Trash2 size={13} />
               </button>
