@@ -14,9 +14,9 @@ export function HobbiesManager() {
         <button
           type="button"
           onClick={add}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#E8E4DC] bg-white/60 py-6 text-sm font-medium text-[#666055] hover:border-[#FF5E1A]/60 hover:bg-[#FFF3EB]/50 hover:text-[#FF5E1A] transition-all"
+          className="btn-outline w-full !py-2 !text-xs"
         >
-          <Plus size={16} className="text-[#FF5E1A]" />
+          <Plus size={16} />
           Add Hobby or Personal Interest
         </button>
       ) : (
@@ -38,7 +38,7 @@ export function HobbiesManager() {
                   type="button"
                   onClick={() => remove(h.id)}
                   title="Remove hobby"
-                  className="rounded p-1 text-[#B5AFA6] hover:text-rose-600 transition-colors"
+                  className="rounded p-1 text-[#8C857B] hover:text-rose-600 transition-colors"
                 >
                   <Trash2 size={13} />
                 </button>
@@ -49,9 +49,9 @@ export function HobbiesManager() {
           <button
             type="button"
             onClick={add}
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#E8E4DC] bg-white py-2.5 text-xs font-semibold text-[#666055] hover:border-[#FF5E1A]/70 hover:bg-[#FFF3EB]/40 hover:text-[#FF5E1A] transition-colors"
+            className="btn-outline w-full !py-2 !text-xs"
           >
-            <Plus size={14} /> + Add One More
+            <Plus size={14} /> Add One More
           </button>
         </>
       )}
