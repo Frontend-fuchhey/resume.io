@@ -26,9 +26,9 @@ export function LanguagesManager() {
         <button
           type="button"
           onClick={add}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#E8E4DC] bg-white/60 py-6 text-sm font-medium text-[#666055] hover:border-[#FF5E1A]/60 hover:bg-[#FFF3EB]/50 hover:text-[#FF5E1A] transition-all cursor-pointer"
+          className="btn-outline w-full !py-2 !text-xs"
         >
-          <Plus size={16} className="text-[#FF5E1A]" />
+          <Plus size={16} />
           Add Language
         </button>
       ) : (
@@ -52,7 +52,7 @@ export function LanguagesManager() {
                       disabled={index === 0}
                       onClick={() => moveItem('languages', lang.id, -1)}
                       title="Move up"
-                      className="flex h-6 w-6 items-center justify-center rounded text-[#B5AFA6] hover:bg-[#F5F2EC] hover:text-[#1A1A1A] disabled:opacity-20 transition-colors"
+                      className="flex h-6 w-6 items-center justify-center rounded text-[#8C857B] hover:bg-[#F5F2EC] hover:text-[#1A1A1A] disabled:opacity-20 transition-colors"
                     >
                       <ChevronUp size={13} />
                     </button>
@@ -61,7 +61,7 @@ export function LanguagesManager() {
                       disabled={index === languages.length - 1}
                       onClick={() => moveItem('languages', lang.id, 1)}
                       title="Move down"
-                      className="flex h-6 w-6 items-center justify-center rounded text-[#B5AFA6] hover:bg-[#F5F2EC] hover:text-[#1A1A1A] disabled:opacity-20 transition-colors"
+                      className="flex h-6 w-6 items-center justify-center rounded text-[#8C857B] hover:bg-[#F5F2EC] hover:text-[#1A1A1A] disabled:opacity-20 transition-colors"
                     >
                       <ChevronDown size={13} />
                     </button>
@@ -80,7 +80,8 @@ export function LanguagesManager() {
 
                   <Field label="Proficiency Level">
                     <select
-                      value={lang.level || 'Fluent'}
+                      // 'Fluent' is what older saves stored; it matches no option.
+                      value={!lang.level || lang.level === 'Fluent' ? PROFICIENCY_LEVELS[1].label : lang.level}
                       onChange={(e) => {
                         const level = e.target.value
                         const matched = PROFICIENCY_LEVELS.find((p) => p.label === level)
@@ -131,9 +132,9 @@ export function LanguagesManager() {
           <button
             type="button"
             onClick={add}
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#E8E4DC] bg-white py-2.5 text-xs font-semibold text-[#666055] hover:border-[#FF5E1A]/70 hover:bg-[#FFF3EB]/40 hover:text-[#FF5E1A] transition-colors cursor-pointer"
+            className="btn-outline w-full !py-2 !text-xs"
           >
-            <Plus size={14} /> + Add One More Language
+            <Plus size={14} /> Add One More Language
           </button>
         </>
       )}
