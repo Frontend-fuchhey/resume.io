@@ -58,6 +58,15 @@ export function ReferencesManager() {
               compact
             />
           </Field>
+          <label className="flex items-center gap-2 text-xs font-medium text-[#1A1A1A] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={Boolean(references.print)}
+              onChange={(e) => updateConfig({ print: e.target.checked })}
+              className="accent-[#FF5E1A]"
+            />
+            Include this line when downloading
+          </label>
           <p className="text-[11px] text-[#666055] italic">
             ATS Recommendation: Stating &ldquo;References available upon request&rdquo; preserves valuable resume space while reassuring employers that verified contacts are ready.
           </p>
@@ -130,9 +139,9 @@ export function ReferencesManager() {
           <button
             type="button"
             onClick={addReference}
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#E8E4DC] bg-white py-2.5 text-xs font-semibold text-[#666055] hover:border-[#FF5E1A]/70 hover:bg-[#FFF3EB]/40 hover:text-[#FF5E1A] transition-colors cursor-pointer"
+            className="btn-outline w-full !py-2 !text-xs"
           >
-            <Plus size={14} /> + Add Referee
+            <Plus size={14} /> Add Referee
           </button>
         </div>
       )}
