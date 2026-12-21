@@ -219,6 +219,7 @@ function ReorderableSectionItem({
   config,
   visibility,
   badge,
+  done,
   toggle,
   moveSection,
 }) {
@@ -233,6 +234,8 @@ function ReorderableSectionItem({
       className="relative select-none"
     >
       <SectionCard
+        id={`section-${secKey}`}
+        done={done}
         icon={Icon}
         title={title}
         subtitle={subtitle}
@@ -321,12 +324,14 @@ export function ResumeEditor() {
 
   return (
     <div className="flex flex-col gap-2.5 pb-8">
+      <SectionNav keys={activeOrder} store={store} />
       {/* Fixed: Personal Information */}
       <SectionCard
+        id="section-basic"
+        done={isDone('basic', store)}
         icon={User}
         title="Personal Information"
         subtitle="Name, photo, title & contact coordinates"
-        badge={store.basic?.fullName ? 'Complete' : null}
         defaultOpen={true}
       >
         <BasicForm />
@@ -352,6 +357,7 @@ export function ResumeEditor() {
               config={config}
               visibility={visibility}
               badge={badge}
+              done={isDone(key, store)}
               toggle={toggle}
               moveSection={moveSection}
             />
