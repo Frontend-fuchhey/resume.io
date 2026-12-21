@@ -2,16 +2,10 @@ import { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   AlertTriangle,
-  Award,
-  Briefcase,
   CheckCircle2,
   ChevronDown,
   Circle,
-  FolderGit2,
-  GraduationCap,
   Sparkles,
-  User,
-  Wrench,
   X,
 } from 'lucide-react'
 import { cn } from '../../lib/utils'
@@ -134,9 +128,10 @@ export function AtsScoreBadge() {
   const dotColor = isGreat ? 'bg-emerald-500' : isFair ? 'bg-amber-500' : 'bg-rose-500 animate-pulse'
 
   return (
-    <div className="relative">
+    <div className="relative" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
       <button
         type="button"
+        aria-expanded={open}
         onClick={() => setOpen(!open)}
         title="View live ATS readiness analysis"
         className={cn(
@@ -145,8 +140,8 @@ export function AtsScoreBadge() {
         )}
       >
         <span className={cn('h-2 w-2 rounded-full', dotColor)} />
-        <span>ATS Score: {score}/100</span>
-        <ChevronDown size={11} className={cn('transition-transform', open ? 'rotate-180' : '')} />
+        <span className="whitespace-nowrap">ATS {score}</span>
+        <ChevronDown size={11} className={cn('hidden transition-transform sm:block', open ? 'rotate-180' : '')} />
       </button>
 
       <AnimatePresence>
@@ -158,7 +153,7 @@ export function AtsScoreBadge() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 4, scale: 0.96 }}
               transition={{ duration: 0.15 }}
-              className="absolute left-0 top-full z-50 mt-2 w-80 rounded-xl border border-[#E8E4DC] bg-white p-3.5 shadow-xl select-none"
+              className="fixed inset-x-3 top-14 z-50 mt-1 select-none sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 rounded-xl border border-[#E8E4DC] bg-white p-3.5 shadow-xl select-none"
             >
               <div className="flex items-center justify-between border-b border-[#E8E4DC] pb-2.5 mb-2.5">
                 <div className="flex items-center gap-2">
@@ -173,6 +168,7 @@ export function AtsScoreBadge() {
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
+                  aria-label="Close ATS panel"
                   className="rounded p-1 text-[#8C857B] hover:bg-[#F5F2EC] hover:text-[#1A1A1A]"
                 >
                   <X size={13} />
@@ -230,55 +226,4 @@ export function AtsScoreBadge() {
       </AnimatePresence>
     </div>
   )
-}
-
-export function AtsCard() {
-  const state = useResumeStore()
-  const { score, passed, total, checks } = useAtsAnalysis(state)
-
-  return (
-    <div className="rounded-xl border border-emerald-300/30 bg-gradient-to-br from-emerald-400/[0.07] to-cyan-400/[0.07] p-3.5 dark:border-emerald-400/15">
-      <div className="flex items-center gap-2">
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-          <Sparkles size={14} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold text-slate-700 dark:text-slate-200">ATS Readiness</p>
-          <p className="text-[10px] text-slate-400 dark:text-slate-500">{passed}/{total} checks passed</p>
-        </div>
-        <span className="font-mono text-lg font-bold text-emerald-500 dark:text-emerald-400">{score}%</span>
-      </div>
-
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/[0.06]">
-        <motion.div
-          className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400"
-          initial={false}
-          animate={{ width: `${score}%` }}
-          transition={{ type: 'spring', stiffness: 90, damping: 20 }}
-        />
-      </div>
-
-      <ul className="mt-2.5 space-y-1">
-        {checks.map((c) => (
-          <li key={c.id} className="flex items-start gap-1.5 text-[10.5px]" title={c.tip}>
-            {c.ok ? (
-              <CheckCircle2 size={11} className="mt-0.5 shrink-0 text-emerald-500" />
-            ) : (
-              <Circle size={11} className="mt-0.5 shrink-0 text-slate-300 dark:text-slate-600" />
-            )}
-            <span className={cn(c.ok ? 'text-slate-600 dark:text-slate-300' : 'text-slate-400 dark:text-slate-500')}>{c.label}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-export const SECTION_ICONS = {
-  basic: { icon: User, grad: 'from-slate-500 to-slate-700' },
-  experience: { icon: Briefcase, grad: 'from-cyan-500 to-sky-600' },
-  education: { icon: GraduationCap, grad: 'from-sky-500 to-indigo-600' },
-  skills: { icon: Wrench, grad: 'from-violet-500 to-fuchsia-500' },
-  projects: { icon: FolderGit2, grad: 'from-emerald-500 to-teal-600' },
-  certifications: { icon: Award, grad: 'from-amber-500 to-orange-500' },
 }
