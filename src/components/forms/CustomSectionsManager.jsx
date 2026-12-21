@@ -34,7 +34,7 @@ export function CustomSectionsManager() {
               onClick={() => addSection(preset)}
               className="inline-flex items-center gap-1 rounded-full border border-[#E8E4DC] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1A1A1A] hover:border-[#FF5E1A] hover:bg-[#FFF3EB] hover:text-[#FF5E1A] transition-colors cursor-pointer"
             >
-              <Plus size={11} className="text-[#FF5E1A]" />
+              <Plus size={11} />
               {preset}
             </button>
           ))}
@@ -45,9 +45,9 @@ export function CustomSectionsManager() {
         <button
           type="button"
           onClick={() => addSection('Custom Section')}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#E8E4DC] bg-white/60 py-6 text-sm font-medium text-[#666055] hover:border-[#FF5E1A]/60 hover:bg-[#FFF3EB]/50 hover:text-[#FF5E1A] transition-all cursor-pointer"
+          className="btn-outline w-full !py-2 !text-xs"
         >
-          <BookmarkPlus size={16} className="text-[#FF5E1A]" />
+          <BookmarkPlus size={16} />
           Create Custom Section
         </button>
       ) : (
@@ -88,7 +88,7 @@ export function CustomSectionsManager() {
                       <button
                         type="button"
                         onClick={() => removeItem(sec.id, item.id)}
-                        className="rounded p-1 text-[#B5AFA6] hover:bg-rose-50 hover:text-rose-600 transition-colors"
+                        className="rounded p-1 text-[#8C857B] hover:bg-rose-50 hover:text-rose-600 transition-colors"
                         title="Remove entry"
                       >
                         <Trash2 size={12} />
@@ -146,9 +146,9 @@ export function CustomSectionsManager() {
           <button
             type="button"
             onClick={() => addSection('Custom Section')}
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#E8E4DC] bg-white py-2.5 text-xs font-semibold text-[#666055] hover:border-[#FF5E1A]/70 hover:bg-[#FFF3EB]/40 hover:text-[#FF5E1A] transition-colors cursor-pointer"
+            className="btn-outline w-full !py-2 !text-xs"
           >
-            <Plus size={14} /> + Add Another Custom Section
+            <Plus size={14} /> Add Another Custom Section
           </button>
         </div>
       )}
