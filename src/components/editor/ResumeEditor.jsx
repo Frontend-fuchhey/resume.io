@@ -3,6 +3,7 @@ import {
   Award,
   BookmarkPlus,
   Briefcase,
+  Check,
   ChevronDown,
   ChevronUp,
   FileText,
@@ -33,11 +34,66 @@ import { CustomSectionsManager } from '../forms/CustomSectionsManager'
 import { SectionCard, VisibilityToggle } from '../ui/sectioncard'
 import { useResumeStore } from '../../store/useResumeStore'
 import { defaultSectionOrder } from '../../lib/factory'
+import { cn } from '../../lib/utils'
+
+const ESSENTIALS = ['basic', 'summary', 'experience', 'education', 'skills']
+
+/** Has the person actually typed something into this section? */
+function isDone(key, s) {
+  if (key === 'basic') return Boolean(s.basic?.fullName?.trim() && (s.basic.email?.trim() || s.basic.phone?.trim()))
+  if (key === 'summary') return Boolean(s.basic?.summary?.trim())
+  if (key === 'skills') return (s.skillGroups || []).some((g) => g.items?.some((t) => t.trim()))
+  if (key === 'customSections') return (s.customSections || []).some((c) => c.items?.some((i) => i.title?.trim()))
+  const list = key === 'references' ? s.references?.items : s[key]
+  return (list || []).some((i) => [i.role, i.company, i.degree, i.school, i.name, i.title, i.url].some((v) => v?.trim()))
+}
+
+function SectionNav({ keys, store }) {
+  const done = ESSENTIALS.filter((k) => isDone(k, store)).length
+  const jump = (key) => {
+    const card = document.getElementById(`section-${key}`)
+    card?.querySelector('button[aria-expanded="false"]')?.click()
+    card?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  return (
+    <nav aria-label="Resume sections" className="sticky top-0 z-10 -mx-1 bg-white px-1 pb-2">
+      <div className="flex items-center justify-between text-[11px] font-semibold text-[#403D39]">
+        <span>{done === ESSENTIALS.length ? 'Essentials complete. Nice work!' : 'Fill in the essentials'}</span>
+        <span>
+          {done}/{ESSENTIALS.length}
+        </span>
+      </div>
+      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#F1ECE4]">
+        <div className="h-full rounded-full bg-[#FF5E1A] transition-all" style={{ width: `${(done / ESSENTIALS.length) * 100}%` }} />
+      </div>
+      <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto p-0.5">
+        {['basic', ...keys].map((key) => {
+          const filled = isDone(key, store)
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => jump(key)}
+              className={cn(
+                'flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium hover:border-[#1A1A1A]',
+                filled ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-[#DDD7CC] bg-white text-[#403D39]'
+              )}
+            >
+              {filled && <Check size={11} strokeWidth={3} aria-label="Filled in" />}
+              {key === 'basic' ? 'Personal' : SECTION_CONFIGS[key].short || SECTION_CONFIGS[key].title}
+            </button>
+          )
+        })}
+      </div>
+    </nav>
+  )
+}
 
 const SECTION_CONFIGS = {
   summary: {
     icon: FileText,
     title: 'Professional Summary',
+    short: 'Summary',
     subtitle: 'Executive bio and primary value proposition',
     defaultOpen: true,
     Component: SummaryForm,
@@ -47,6 +103,7 @@ const SECTION_CONFIGS = {
   experience: {
     icon: Briefcase,
     title: 'Employment History',
+    short: 'Experience',
     subtitle: 'Chronological career milestones & quantified wins',
     defaultOpen: true,
     Component: ExperienceManager,
@@ -113,6 +170,7 @@ const SECTION_CONFIGS = {
   websites: {
     icon: Globe,
     title: 'Websites & Social Links',
+    short: 'Links',
     subtitle: 'Portfolio, GitHub, LinkedIn & professional profiles',
     defaultOpen: false,
     Component: WebsitesManager,
@@ -145,6 +203,7 @@ const SECTION_CONFIGS = {
   customSections: {
     icon: BookmarkPlus,
     title: 'Custom Sections',
+    short: 'Custom',
     subtitle: 'Publications, volunteering, patents & extra activities',
     defaultOpen: false,
     Component: CustomSectionsManager,
