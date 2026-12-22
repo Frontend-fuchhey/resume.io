@@ -1,21 +1,9 @@
-import { useState, useRef } from "react";
-import {
-  AlignCenter,
-  AlignJustify,
-  AlignLeft,
-  AlignRight,
-  Check,
-  ChevronDown,
-  Download,
-  FileJson,
-  Share2,
-  Upload,
-} from "lucide-react";
+import { useState } from "react";
+import { AlignCenter, AlignJustify, AlignLeft, AlignRight, ChevronDown } from "lucide-react";
 import { useResumeStore } from "../../store/useResumeStore";
-import { toast } from "../../store/useUIStore";
 import { STUDIO_PALETTE } from "../../../skills/ui-ux-pro-max";
 
-export function RightToolbarPane({ onDownload, isDownloading }) {
+export function RightToolbarPane() {
   const formatting = useResumeStore((s) => s.formatting || {});
   const setFormatting = useResumeStore((s) => s.setFormatting);
   const importResume = useResumeStore((s) => s.importResume);
