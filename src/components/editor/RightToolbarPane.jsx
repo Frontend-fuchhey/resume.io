@@ -6,82 +6,12 @@ import { STUDIO_PALETTE } from "../../../skills/ui-ux-pro-max";
 export function RightToolbarPane() {
   const formatting = useResumeStore((s) => s.formatting || {});
   const setFormatting = useResumeStore((s) => s.setFormatting);
-  const importResume = useResumeStore((s) => s.importResume);
-  const fileImportRef = useRef(null);
-  const [jsonMenuOpen, setJsonMenuOpen] = useState(false);
 
   // Style accordion expansion states
   const [openDimensions, setOpenDimensions] = useState(true);
   const [openShape, setOpenShape] = useState(false);
   const [openShadow, setOpenShadow] = useState(false);
   const [openOutline, setOpenOutline] = useState(false);
-
-  const handleShare = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href);
-      toast("Share link copied to clipboard!");
-    } else {
-      toast("Ready to share: link generated");
-    }
-  };
-
-  const handleBackupJson = () => {
-    const state = useResumeStore.getState();
-    const payload = {
-      basic: state.basic,
-      experience: state.experience,
-      education: state.education,
-      websites: state.websites,
-      skillGroups: state.skillGroups,
-      hobbies: state.hobbies,
-      projects: state.projects,
-      certifications: state.certifications,
-      visibility: state.visibility,
-      sectionOrder: state.sectionOrder,
-      templateId: state.templateId,
-      formatting: state.formatting,
-      exportedAt: new Date().toISOString(),
-      version: "1.0",
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    const name = (state.basic?.fullName || "resume")
-      .toLowerCase()
-      .replace(/\s+/g, "-");
-    a.download = `${name}-backup.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    toast("Resume JSON backup downloaded!");
-    setJsonMenuOpen(false);
-  };
-
-  const handleImportFile = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      try {
-        const data = JSON.parse(event.target.result);
-        if (!data.basic && !data.experience && !data.education) {
-          throw new Error("Invalid resume JSON format");
-        }
-        importResume(data);
-        toast("Resume imported from JSON successfully!");
-      } catch (err) {
-        console.error(err);
-        toast("Failed to parse JSON file. Please verify format.", "error");
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = "";
-    setJsonMenuOpen(false);
-  };
 
   const activeFontFamily = formatting.fontFamily || "Poppins";
   const activeFontWeight = formatting.fontWeight || "400";
@@ -99,90 +29,11 @@ export function RightToolbarPane() {
 
   return (
     <div className="flex h-full flex-col bg-[#FBF9F5] border-l border-[#E8E4DC]">
-      {/* Top Header Bar */}
-      <div className="flex shrink-0 items-center justify-between border-b border-[#E8E4DC] bg-white px-3.5 py-2.5">
-        {/* Saved Badge & JSON Backup/Import Action */}
-        <div className="flex items-center gap-1.5">
-          <div className="flex items-center gap-1 rounded-full border border-[#D1EED5] bg-[#EBF7EE] px-2 py-0.5 text-[11px] font-medium text-[#1E7E34]">
-            <Check size={12} strokeWidth={2.6} />
-            <span>Saved</span>
-          </div>
-
-          {/* Dropdown Menu for Backup JSON & Import JSON */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setJsonMenuOpen(!jsonMenuOpen)}
-              className="flex items-center gap-1 rounded-md border border-[#E8E4DC] bg-[#FBF9F5] px-2 py-0.5 text-[11px] font-medium text-[#666055] hover:border-[#FF5E1A]/40 hover:bg-[#FFF3EB] hover:text-[#FF5E1A] transition-colors"
-              title="Backup or restore resume JSON data"
-            >
-              <FileJson size={12} className="text-[#FF5E1A]" />
-              <span>JSON</span>
-              <ChevronDown size={10} className={`transition-transform ${jsonMenuOpen ? "rotate-180" : ""}`} />
-            </button>
-
-            {jsonMenuOpen && (
-              <>
-                <div
-                  className="fixed inset-0 z-30"
-                  onClick={() => setJsonMenuOpen(false)}
-                />
-                <div className="absolute left-0 top-full z-40 mt-1.5 w-36 rounded-lg border border-[#E8E4DC] bg-white p-1 shadow-lg text-xs">
-                  <button
-                    type="button"
-                    onClick={handleBackupJson}
-                    className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[#1A1A1A] hover:bg-[#FFF3EB] hover:text-[#FF5E1A] transition-colors"
-                  >
-                    <Download size={13} />
-                    <span>Backup JSON</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fileImportRef.current?.click()}
-                    className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[#1A1A1A] hover:bg-[#FFF3EB] hover:text-[#FF5E1A] transition-colors"
-                  >
-                    <Upload size={13} />
-                    <span>Import JSON</span>
-                  </button>
-                </div>
-              </>
-            )}
-
-            <input
-              type="file"
-              ref={fileImportRef}
-              onChange={handleImportFile}
-              accept=".json,application/json"
-              className="hidden"
-            />
-          </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onDownload}
-            disabled={isDownloading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E8E4DC] bg-white px-3 py-1.5 text-xs font-semibold text-[#1A1A1A] hover:bg-[#F5F2EC] hover:border-[#D6D0C5] transition-colors disabled:opacity-50"
-          >
-            <Download size={13} strokeWidth={2.2} />
-            <span>{isDownloading ? "Building…" : "Download"}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleShare}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF5E1A] hover:bg-[#E04D0E] px-3.5 py-1.5 text-xs font-semibold text-white shadow-[0_2px_8px_rgba(255,94,26,0.25)] transition-all active:scale-[0.98]"
-          >
-            <Share2 size={13} strokeWidth={2.2} />
-            <span>Share</span>
-          </button>
-        </div>
-      </div>
-
       {/* Scrollable Design Panels */}
       <div className="flex-1 overflow-y-auto p-3.5 space-y-4">
+        <h2 className="text-sm font-bold text-[#1A1A1A]">
+          Make it <span className="font-display font-normal text-[#FF5E1A]">yours</span>
+        </h2>
         {/* 1. Alignment Panel */}
         <div className="rounded-xl border border-[#E8E4DC] bg-white p-3 shadow-card">
           <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-[#666055]">
@@ -241,7 +92,7 @@ export function RightToolbarPane() {
                   onClick={() => setFormatting({ fontFamily: f.font })}
                   className={`flex flex-col items-center justify-center rounded-lg border px-2 py-1.5 text-xs transition-all ${
                     activeFontFamily === f.font
-                      ? "border-[#FF5E1A] bg-[#FFF3EB] text-[#FF5E1A] font-semibold shadow-sm"
+                      ? "border-[#1A1A1A] bg-white text-[#1A1A1A] ring-1 ring-[#1A1A1A] font-semibold shadow-sm"
                       : "border-[#E8E4DC] bg-white text-[#1A1A1A] hover:bg-[#F5F2EC]"
                   }`}
                 >
@@ -297,19 +148,20 @@ export function RightToolbarPane() {
                 {activeAccent}
               </span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center gap-1.5">
                 {[
                   { name: "Studio Blue", hex: "#244CEC" },
                   { name: "Energetic Orange", hex: "#FF5E1A" },
                   { name: "Charcoal", hex: "#1A1A1A" },
                   { name: "Teal Forest", hex: "#0F766E" },
-                  { name: "Violet", hex: "#7C3AED" },
+                  { name: "Burgundy", hex: "#881337" },
                 ].map((s) => (
                   <button
                     key={s.hex}
                     type="button"
                     title={`${s.name} (${s.hex})`}
+                    aria-label={s.name}
                     onClick={() => setFormatting({ accentColor: s.hex })}
                     className={`h-6 w-6 rounded-full border-2 transition-transform ${
                       activeAccent.toLowerCase() === s.hex.toLowerCase()
@@ -320,9 +172,10 @@ export function RightToolbarPane() {
                   />
                 ))}
               </div>
-              <div className="relative flex-1 flex items-center">
+              <div className="relative flex min-w-[140px] flex-1 items-center">
                 <input
                   type="color"
+                  aria-label="Custom accent colour"
                   value={activeAccent}
                   onChange={(e) =>
                     setFormatting({ accentColor: e.target.value })
@@ -336,6 +189,7 @@ export function RightToolbarPane() {
                     setFormatting({ accentColor: e.target.value })
                   }
                   placeholder="#244CEC"
+                  aria-label="Accent hex code"
                   className="ml-1.5 w-full rounded-md border border-[#E8E4DC] bg-[#FBF9F5] px-2 py-1 font-mono text-[11px] uppercase text-[#1A1A1A] outline-none focus:border-[#FF5E1A]"
                 />
               </div>
@@ -420,7 +274,7 @@ export function RightToolbarPane() {
                       }
                       className={`rounded-lg border p-2 text-left transition-all ${
                         activeDimensions === dim.id
-                          ? "border-[#FF5E1A] bg-[#FFF3EB] text-[#FF5E1A]"
+                          ? "border-[#1A1A1A] bg-white text-[#1A1A1A] ring-1 ring-[#1A1A1A]"
                           : "border-[#E8E4DC] bg-white text-[#1A1A1A] hover:bg-[#F5F2EC]"
                       }`}
                     >
@@ -440,9 +294,9 @@ export function RightToolbarPane() {
                   </div>
                   <div className="grid grid-cols-3 gap-1.5">
                     {[
-                      { id: "compact", label: "Compact", desc: "12mm (p-4)" },
-                      { id: "standard", label: "Standard", desc: "20mm (p-8)" },
-                      { id: "spacious", label: "Spacious", desc: "28mm (p-12)" },
+                      { id: "compact", label: "Compact", desc: "12mm" },
+                      { id: "standard", label: "Standard", desc: "20mm" },
+                      { id: "spacious", label: "Spacious", desc: "28mm" },
                     ].map((m) => (
                       <button
                         key={m.id}
@@ -450,7 +304,7 @@ export function RightToolbarPane() {
                         onClick={() => setFormatting({ marginDensity: m.id })}
                         className={`rounded-lg border p-1.5 text-center transition-all ${
                           activeMarginDensity === m.id
-                            ? "border-[#FF5E1A] bg-[#FFF3EB] text-[#FF5E1A] font-semibold shadow-xs"
+                            ? "border-[#1A1A1A] bg-white text-[#1A1A1A] ring-1 ring-[#1A1A1A] font-semibold shadow-xs"
                             : "border-[#E8E4DC] bg-white text-[#1A1A1A] hover:bg-[#F5F2EC]"
                         }`}
                       >
@@ -490,7 +344,7 @@ export function RightToolbarPane() {
                     onClick={() => setFormatting({ canvasShape: s.id })}
                     className={`rounded-lg border py-1.5 text-xs font-medium transition-all ${
                       activeShape === s.id
-                        ? "border-[#FF5E1A] bg-[#FFF3EB] text-[#FF5E1A]"
+                        ? "border-[#1A1A1A] bg-white text-[#1A1A1A] ring-1 ring-[#1A1A1A]"
                         : "border-[#E8E4DC] bg-white text-[#1A1A1A] hover:bg-[#F5F2EC]"
                     }`}
                   >
@@ -528,7 +382,7 @@ export function RightToolbarPane() {
                     onClick={() => setFormatting({ canvasShadow: sh.id })}
                     className={`rounded-lg border py-1.5 text-xs font-medium transition-all ${
                       activeShadow === sh.id
-                        ? "border-[#FF5E1A] bg-[#FFF3EB] text-[#FF5E1A]"
+                        ? "border-[#1A1A1A] bg-white text-[#1A1A1A] ring-1 ring-[#1A1A1A]"
                         : "border-[#E8E4DC] bg-white text-[#1A1A1A] hover:bg-[#F5F2EC]"
                     }`}
                   >
@@ -565,7 +419,7 @@ export function RightToolbarPane() {
                     onClick={() => setFormatting({ canvasOutline: out.id })}
                     className={`rounded-lg border py-1.5 text-xs font-medium transition-all ${
                       activeOutline === out.id
-                        ? "border-[#FF5E1A] bg-[#FFF3EB] text-[#FF5E1A]"
+                        ? "border-[#1A1A1A] bg-white text-[#1A1A1A] ring-1 ring-[#1A1A1A]"
                         : "border-[#E8E4DC] bg-white text-[#1A1A1A] hover:bg-[#F5F2EC]"
                     }`}
                   >
