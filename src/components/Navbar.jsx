@@ -1,30 +1,39 @@
-import { useState } from 'react';
-import { FileUp, FolderOpen } from 'lucide-react';
-import logoImg from './assets/resume-io.png';
-import { ImportResumeModal } from './modals/ImportResumeModal';
-import { SavedResumesModal } from './modals/SavedResumesModal';
+import { useState } from 'react'
+import { FileUp } from 'lucide-react'
+import { Brand } from './brand'
+import { ImportResumeModal } from './modals/ImportResumeModal'
+import { navigate, usePath } from '../lib/router'
+import { cn } from '../lib/utils'
 
-function Link({ to = '/', className, children, ...props }) {
+/** Real hrefs (open in new tab works); plain clicks stay client-side. */
+function Link({ to, onClick, ...props }) {
   return (
-    <a href={to} className={className} {...props}>
-      {children}
-    </a>
-  );
+    <a
+      href={to}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+        e.preventDefault()
+        navigate(to)
+      }}
+      {...props}
+    />
+  )
 }
 
+const LINKS = [
+  { to: '/templates', label: 'Templates' },
+  { to: '/resumes', label: 'My resumes' },
+]
+
 export function Navbar({ onOpenEditor }) {
-  const [importOpen, setImportOpen] = useState(false);
-  const [historyOpen, setHistoryOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false)
+  const path = usePath()
 
   return (
     <>
-      <header className="flex items-center justify-between py-6">
-        <Link className="flex items-center" to="/">
-          <img 
-            src={logoImg} 
-            alt="resume.io" 
-            className="h-8 w-auto object-contain hover:opacity-90 transition-opacity" 
-          />
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-4">
+        <Link to="/" aria-label="ResumeWave home" className="rounded-lg">
+          <Brand size={32} />
         </Link>
         <div className="flex items-center gap-2">
           <button
