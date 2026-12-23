@@ -35,43 +35,36 @@ export function Navbar({ onOpenEditor }) {
         <Link to="/" aria-label="ResumeWave home" className="rounded-lg">
           <Brand size={32} />
         </Link>
+        <nav aria-label="Main" className="order-last flex w-full gap-5 text-[13px] font-medium sm:order-none sm:ml-auto sm:mr-3 sm:w-auto">
+          {LINKS.map(({ to, label }) => (
+            <Link
+              key={to}
+              to={to}
+              aria-current={path === to ? 'page' : undefined}
+              className={cn('border-b-2 py-1 transition-colors hover:text-[#1A1A1A]', path === to ? 'border-[#FF5E1A] text-[#1A1A1A]' : 'border-transparent text-[#666055]')}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setHistoryOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E2DC] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#1A1A1A] shadow-xs hover:border-[#FF5E1A] hover:text-[#FF5E1A] hover:bg-[#FFF3EB] transition-all"
-          >
-            <FolderOpen size={14} className="text-[#FF5E1A]" />
-            <span>My Resumes</span>
+          <button type="button" onClick={() => setImportOpen(true)} aria-label="Import CV" className="btn-outline !px-3 !py-1.5 !text-xs">
+            <FileUp size={13} />
+            <span className="hidden sm:inline">Import CV</span>
           </button>
-          <button
-            type="button"
-            onClick={() => setImportOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E2DC] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#1A1A1A] shadow-xs hover:border-[#FF5E1A] hover:text-[#FF5E1A] hover:bg-[#FFF3EB] transition-all"
-          >
-            <FileUp size={14} className="text-[#FF5E1A]" />
-            <span>Import CV</span>
-          </button>
+          <Link to="/new" className="btn-primary !px-4 !py-1.5 !text-xs">
+            Create resume
+          </Link>
         </div>
       </header>
 
       <ImportResumeModal
         open={importOpen}
         onClose={() => setImportOpen(false)}
-        onImportSuccess={() => {
-          if (onOpenEditor) onOpenEditor();
-        }}
-      />
-      <SavedResumesModal
-        open={historyOpen}
-        onClose={() => setHistoryOpen(false)}
-        onSelectResume={() => {
-          if (onOpenEditor) onOpenEditor();
-        }}
-        onOpenImport={() => setImportOpen(true)}
+        onImportSuccess={() => (onOpenEditor ? onOpenEditor() : navigate('/editor'))}
       />
     </>
-  );
+  )
 }
 
-export default Navbar;
+export default Navbar
