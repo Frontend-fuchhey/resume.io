@@ -27,45 +27,45 @@ import { exportResumePdf } from '../../pdf/exportPdf'
 import { AboutCreatorModal } from '../AboutCreatorModal'
 import { ImportResumeModal } from '../modals/ImportResumeModal'
 import { SavedResumesModal } from '../modals/SavedResumesModal'
+import { cn } from '../../lib/utils'
+
+const BAR_BTN =
+  'inline-flex h-8 items-center gap-1.5 rounded-full border border-[#DDD7CC] bg-white px-3 text-xs font-semibold text-[#1A1A1A] transition-colors hover:border-[#1A1A1A]'
 
 export function EditorScreen({ onHome }) {
-  const navigate = (path = '/') => {
-    if (onHome) onHome()
-    else window.location.href = path
-  }
   const resume = useResumeStore()
-  const resumeTitle = useResumeStore((s) => s.resumeTitle)
-  const setResumeTitle = useResumeStore((s) => s.setResumeTitle)
-  const isSaving = useResumeStore((s) => s.isSaving)
+  const { resumeTitle, setResumeTitle, isSaving } = resume
 
   const [leftTab, setLeftTab] = useState('create') // 'create' | 'templates'
   const [busy, setBusy] = useState(false)
   const [mobilePane, setMobilePane] = useState('canvas') // 'left' | 'canvas' | 'right'
+  const [barOpen, setBarOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
-  const [editingTitle, setEditingTitle] = useState(false)
-  const [titleInput, setTitleInput] = useState('')
+  const [titleDraft, setTitleDraft] = useState(null) // null = not renaming
 
-  const rawName = resume.basic.fullName?.trim() || ''
-  const displayName = rawName || 'Untitled Resume'
-  const exportFile = resumeFilename(rawName)
+  const title = resumeTitle || resume.basic.fullName?.trim() || 'Untitled Resume'
 
-  useEffect(() => {
-    setTitleInput(resumeTitle || displayName)
-  }, [resumeTitle, displayName])
+  const saveTitle = () => {
+    if (titleDraft?.trim()) setResumeTitle(titleDraft.trim())
+    setTitleDraft(null)
+  }
+
+  const createNew = () => {
+    useResumeStore.getState().newResume('ats-studio')
+    toast('Created new blank resume canvas')
+  }
 
   const handleDownload = async () => {
     if (busy) return
     setBusy(true)
     try {
-      if (mobilePane !== 'canvas') {
-        setMobilePane('canvas')
-      }
-      // Micro-delay (~100-200ms) ensuring DOM repaint and state transitions finish
+      if (mobilePane !== 'canvas') setMobilePane('canvas')
+      // Micro-delay ensuring DOM repaint and state transitions finish
       await new Promise((resolve) => setTimeout(resolve, 150))
       const filename = await exportResumePdf(resume)
-      toast(`Downloaded ATS resume: ${filename}`)
+      toast(`Choose “Save as PDF” in the print dialog: ${filename}`)
     } catch (err) {
       console.error(err)
       toast('PDF export failed — please try again', 'error')
