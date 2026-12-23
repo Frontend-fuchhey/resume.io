@@ -1,26 +1,29 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import {
   ArrowLeft,
   Check,
+  Download,
   Edit3,
+  FilePlus2,
   FileText,
   FileUp,
   FolderOpen,
-  Layers,
+  LayoutTemplate,
   Loader2,
+  Palette,
   PenTool,
-  Plus,
-  UserCircle2,
 } from 'lucide-react'
-import logoImg from '../../assets/resume-logo.png'
+import { Brand } from '../brand'
 import { ResumeEditor } from './ResumeEditor'
 import { TemplateGallery } from './TemplateGallery'
+import { TemplateBar } from './TemplateBar'
 import { PreviewPane } from '../preview/PreviewPane'
 import { RightToolbarPane } from './RightToolbarPane'
+import { EditorMenu } from './EditorMenu'
+import { AtsScoreBadge } from './ats'
 import { useResumeStore } from '../../store/useResumeStore'
 import { toast } from '../../store/useUIStore'
 import { exportResumePdf } from '../../pdf/exportPdf'
-import { resumeFilename } from '../../lib/names'
 import { AboutCreatorModal } from '../AboutCreatorModal'
 import { ImportResumeModal } from '../modals/ImportResumeModal'
 import { SavedResumesModal } from '../modals/SavedResumesModal'
