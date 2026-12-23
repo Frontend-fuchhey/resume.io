@@ -75,246 +75,171 @@ export function EditorScreen({ onHome }) {
   }
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#FBF9F5] text-[#1A1A1A] antialiased">
-      {/* ========================================================================= */}
-      {/* 1. LEFT SIDEBAR PANE: Forms & Navigation (Tab Switcher: Create | Templates) */}
-      {/* ========================================================================= */}
-      <aside
-        className={`flex h-full w-full flex-col border-r border-[#E8E4DC] bg-white transition-all lg:w-[420px] lg:shrink-0 ${
-          mobilePane === 'left' ? 'flex' : 'hidden lg:flex'
-        }`}
-      >
-        {/* Top Header & Brand */}
-        <div className="flex shrink-0 flex-col border-b border-[#E8E4DC] bg-[#FBF9F5]/70">
-          <div className="flex items-center justify-between px-3.5 py-2.5">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={onHome}
-                title="Return to Home"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E8E4DC] bg-white text-[#666055] hover:border-[#FF5E1A] hover:text-[#FF5E1A] transition-colors"
-              >
-                <ArrowLeft size={16} />
-              </button>
-              <img
-                src={logoImg}
-                alt="resume.io"
-                className="h-7 w-auto object-contain cursor-pointer"
-                onClick={() => navigate('/')}
-              />
-            </div>
+    <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[#FBF9F5] text-[#1A1A1A]">
+      <header className="relative z-30 flex h-14 shrink-0 items-center gap-2 border-b border-[#E8E4DC] bg-white px-2.5 sm:gap-3 sm:px-4">
+        <button
+          type="button"
+          onClick={onHome}
+          aria-label="Back to home"
+          title="Back to home"
+          className="flex items-center gap-2 rounded-full p-1 text-[#666055] hover:text-[#1A1A1A]"
+        >
+          <ArrowLeft size={16} />
+          <span className="hidden lg:block">
+            <Brand size={28} />
+          </span>
+          <span className="lg:hidden">
+            <Brand size={28} withText={false} />
+          </span>
+        </button>
 
-            {/* Quick Action buttons */}
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setHistoryOpen(true)}
-                title="My Resumes & History"
-                className="inline-flex items-center gap-1 rounded-lg border border-[#E5E2DC] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1A1A1A] hover:border-[#FF5E1A] hover:text-[#FF5E1A] hover:bg-[#FFF3EB] transition-all shadow-xs"
-              >
-                <FolderOpen size={13} className="text-[#FF5E1A]" />
-                <span className="hidden sm:inline">My Resumes</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setImportOpen(true)}
-                title="Import / Edit Existing CV (.pdf, .docx)"
-                className="inline-flex items-center gap-1 rounded-lg border border-[#E5E2DC] bg-white px-2 py-1 text-[11px] font-semibold text-[#1A1A1A] hover:border-[#FF5E1A] hover:text-[#FF5E1A] hover:bg-[#FFF3EB] transition-all shadow-xs"
-              >
-                <FileUp size={13} className="text-[#FF5E1A]" />
-                <span className="hidden sm:inline">Import</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  useResumeStore.getState().newResume('ats-studio')
-                  toast('Created new blank resume canvas')
-                }}
-                title="Create New Resume"
-                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E5E2DC] bg-white text-[#666055] hover:border-[#FF5E1A] hover:text-[#FF5E1A] hover:bg-[#FFF3EB] transition-all shadow-xs"
-              >
-                <Plus size={14} />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setAboutOpen(true)}
-                title="About Creator"
-                aria-label="About Creator"
-                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E5E2DC] bg-white text-[#666055] hover:border-[#FF5E1A] hover:text-[#FF5E1A] transition-all shadow-xs"
-              >
-                <UserCircle2 size={14} />
-              </button>
-            </div>
-          </div>
-
-          {/* Active Status Bar: Editing [Title] + Auto-save indicator */}
-          <div className="flex items-center justify-between border-t border-[#E8E4DC]/80 bg-white px-3.5 py-1.5">
-            <div className="flex items-center gap-1.5 min-w-0 flex-1 mr-2">
-              <span className="text-[10.5px] font-semibold text-[#8C857B] shrink-0">Editing:</span>
-              {editingTitle ? (
-                <input
-                  autoFocus
-                  type="text"
-                  value={titleInput}
-                  onChange={(e) => setTitleInput(e.target.value)}
-                  onBlur={() => {
-                    if (titleInput.trim()) setResumeTitle(titleInput.trim())
-                    setEditingTitle(false)
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      if (titleInput.trim()) setResumeTitle(titleInput.trim())
-                      setEditingTitle(false)
-                    }
-                    if (e.key === 'Escape') setEditingTitle(false)
-                  }}
-                  className="rounded border border-[#FF5E1A] px-1.5 py-0.5 text-xs font-bold text-[#1A1A1A] outline-none w-full"
-                />
-              ) : (
-                <div
-                  onClick={() => {
-                    setTitleInput(resumeTitle || displayName)
-                    setEditingTitle(true)
-                  }}
-                  title="Click to rename resume"
-                  className="group/title flex items-center gap-1 cursor-pointer truncate max-w-[210px]"
-                >
-                  <span className="truncate text-xs font-bold text-[#1A1A1A] group-hover/title:text-[#FF5E1A] transition-colors">
-                    {resumeTitle || displayName}
-                  </span>
-                  <Edit3
-                    size={11}
-                    className="shrink-0 text-[#8C857B] opacity-0 group-hover/title:opacity-100 transition-opacity"
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* Save Status */}
-            <div className="flex items-center gap-1 text-[10.5px] shrink-0">
-              {isSaving ? (
-                <span className="flex items-center gap-1 text-[#8C857B]">
-                  <Loader2 size={11} className="animate-spin text-[#FF5E1A]" />
-                  Saving…
-                </span>
-              ) : (
-                <span className="flex items-center gap-1 text-emerald-600 font-medium">
-                  <Check size={11} strokeWidth={2.5} />
-                  Saved
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Tab Switcher at the Top: Create | Templates */}
-        <div className="shrink-0 border-b border-[#E8E4DC] p-3 bg-white">
-          <div className="grid grid-cols-2 rounded-lg border border-[#E8E4DC] bg-[#F5F2EC] p-1 text-xs font-semibold">
+        <div className="min-w-0 flex-1 border-l border-[#E8E4DC] pl-2.5 sm:pl-3">
+          {titleDraft !== null ? (
+            <input
+              autoFocus
+              aria-label="Resume title"
+              value={titleDraft}
+              onChange={(e) => setTitleDraft(e.target.value)}
+              onBlur={saveTitle}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') saveTitle()
+                if (e.key === 'Escape') setTitleDraft(null)
+              }}
+              className="w-full max-w-xs rounded-md border border-[#FF5E1A] px-1.5 py-0.5 text-xs font-semibold outline-none"
+            />
+          ) : (
             <button
               type="button"
-              onClick={() => setLeftTab('create')}
-              className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 transition-all ${
-                leftTab === 'create'
-                  ? 'bg-white text-[#1A1A1A] shadow-sm font-bold'
-                  : 'text-[#666055] hover:text-[#1A1A1A]'
-              }`}
+              onClick={() => setTitleDraft(title)}
+              title="Rename resume"
+              className="flex max-w-full items-center gap-1.5 text-left"
             >
-              <PenTool size={13} className={leftTab === 'create' ? 'text-[#FF5E1A]' : ''} />
-              <span>Create</span>
+              <span className="truncate text-[13px] font-semibold">{title}</span>
+              <Edit3 size={11} className="shrink-0 text-[#8C857B]" />
             </button>
-            <button
-              type="button"
-              onClick={() => setLeftTab('templates')}
-              className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 transition-all ${
-                leftTab === 'templates'
-                  ? 'bg-white text-[#1A1A1A] shadow-sm font-bold'
-                  : 'text-[#666055] hover:text-[#1A1A1A]'
-              }`}
-            >
-              <Layers size={13} className={leftTab === 'templates' ? 'text-[#FF5E1A]' : ''} />
-              <span>Templates</span>
-            </button>
-          </div>
+          )}
+          <p role="status" className="flex items-center gap-1 text-[10.5px] text-[#666055]">
+            {isSaving ? <Loader2 size={10} className="animate-spin" /> : <Check size={10} strokeWidth={3} className="text-emerald-600" />}
+            {isSaving ? 'Saving…' : 'Saved'}
+          </p>
         </div>
 
-        {/* Tab Body: Accordion Sections (Create) OR Template Gallery (Templates) */}
-        <div className="flex-1 overflow-y-auto p-3.5">
-          {leftTab === 'create' ? <ResumeEditor /> : <TemplateGallery />}
-        </div>
-      </aside>
+        <AtsScoreBadge />
 
-      {/* ========================================================================= */}
-      {/* 2. CENTER CANVAS PANE: Live Resume Sheet on Anthropic Sand Backdrop       */}
-      {/* ========================================================================= */}
-      <main
-        className={`relative flex h-full flex-1 flex-col overflow-hidden bg-[#FBF9F5] ${
-          mobilePane === 'canvas' ? 'flex' : 'hidden lg:flex'
-        }`}
-      >
-        <PreviewPane
-          onDownload={handleDownload}
-          isDownloading={busy}
-          onOpenImport={() => setImportOpen(true)}
-          onOpenHistory={() => setHistoryOpen(true)}
+        <button type="button" onClick={() => setBarOpen((o) => !o)} aria-pressed={barOpen} aria-label="Switch design" title="Switch design" className={cn(BAR_BTN, 'px-2 sm:px-3', barOpen && 'border-[#1A1A1A] bg-[#F5F2EC]')}>
+          <LayoutTemplate size={14} />
+          <span className="hidden xl:inline">Switch design</span>
+        </button>
+        {/* Between lg and xl the design panel is not docked */}
+        <button
+          type="button"
+          onClick={() => setMobilePane((p) => (p === 'right' ? 'canvas' : 'right'))}
+          aria-pressed={mobilePane === 'right'}
+          className={cn(BAR_BTN, 'hidden lg:inline-flex xl:hidden', mobilePane === 'right' && 'border-[#1A1A1A] bg-[#F5F2EC]')}
+        >
+          <Palette size={14} />
+          Design
+        </button>
+        <button type="button" onClick={() => setHistoryOpen(true)} title="My resumes" aria-label="My resumes" className={cn(BAR_BTN, 'hidden md:inline-flex')}>
+          <FolderOpen size={14} />
+          <span className="hidden xl:inline">My resumes</span>
+        </button>
+        <button type="button" onClick={() => setImportOpen(true)} title="Import CV (.pdf, .docx)" aria-label="Import CV" className={cn(BAR_BTN, 'hidden md:inline-flex')}>
+          <FileUp size={14} />
+          <span className="hidden xl:inline">Import</span>
+        </button>
+        <button type="button" onClick={createNew} title="New resume" aria-label="New resume" className={cn(BAR_BTN, 'hidden md:inline-flex')}>
+          <FilePlus2 size={14} />
+          <span className="hidden xl:inline">New</span>
+        </button>
+        <EditorMenu
+          onHistory={() => setHistoryOpen(true)}
+          onImport={() => setImportOpen(true)}
+          onNew={createNew}
+          onAbout={() => setAboutOpen(true)}
         />
-      </main>
+        <button type="button" onClick={handleDownload} disabled={busy} aria-label="Download PDF" className="btn-primary !h-8 !px-3 !py-0 !text-xs sm:!px-4">
+          <Download size={13} />
+          <span className="hidden sm:inline">{busy ? 'Building…' : 'Download'}</span>
+        </button>
+      </header>
 
-      {/* ========================================================================= */}
-      {/* 3. RIGHT TOOLBAR PANE: Design & Formatting Controls                       */}
-      {/* ========================================================================= */}
-      <aside
-        className={`h-full w-full flex-col lg:w-[310px] lg:shrink-0 ${
-          mobilePane === 'right' ? 'flex' : 'hidden xl:flex'
-        }`}
-      >
-        <RightToolbarPane onDownload={handleDownload} isDownloading={busy} />
-      </aside>
+      <div className="flex min-h-0 flex-1">
+        <aside
+          className={cn(
+            'w-full flex-col border-r border-[#E8E4DC] bg-white lg:flex lg:w-[400px] lg:shrink-0',
+            mobilePane === 'left' ? 'flex' : 'hidden'
+          )}
+        >
+          <div className="shrink-0 px-3.5 py-2.5">
+            <div className="grid grid-cols-2 gap-1 rounded-full border border-[#E8E4DC] bg-[#F5F2EC] p-1 text-xs font-semibold">
+              {[
+                { id: 'create', label: 'Content', icon: PenTool },
+                { id: 'templates', label: 'Templates', icon: LayoutTemplate },
+              ].map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={leftTab === id}
+                  onClick={() => setLeftTab(id)}
+                  className={cn(
+                    'flex items-center justify-center gap-1.5 rounded-full py-1.5 transition-all',
+                    leftTab === id ? 'bg-white text-[#1A1A1A] shadow-sm' : 'text-[#666055] hover:text-[#1A1A1A]'
+                  )}
+                >
+                  <Icon size={13} className={leftTab === id ? 'text-[#FF5E1A]' : ''} />
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="relative min-h-0 flex-1 overflow-y-auto px-3.5">
+            {leftTab === 'create' ? <ResumeEditor /> : <TemplateGallery />}
+          </div>
+        </aside>
 
-      {/* Mobile Bottom Bar for switching panes on small viewports */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[#E8E4DC] bg-white py-2 lg:hidden">
-        <button
-          type="button"
-          onClick={() => setMobilePane('left')}
-          className={`flex flex-col items-center text-[10px] font-medium ${
-            mobilePane === 'left' ? 'text-[#FF5E1A]' : 'text-[#666055]'
-          }`}
+        <main className={cn('relative h-full min-w-0 flex-1 flex-col overflow-hidden lg:flex', mobilePane === 'canvas' ? 'flex' : 'hidden')}>
+          {barOpen && <TemplateBar />}
+          <div className="min-h-0 flex-1">
+            <PreviewPane />
+          </div>
+        </main>
+
+        <aside
+          className={cn(
+            'h-full w-full flex-col lg:w-[300px] lg:shrink-0 xl:flex',
+            mobilePane === 'right' ? 'flex' : 'hidden'
+          )}
         >
-          <PenTool size={16} />
-          <span>Editor</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setMobilePane('canvas')}
-          className={`flex flex-col items-center text-[10px] font-medium ${
-            mobilePane === 'canvas' ? 'text-[#FF5E1A]' : 'text-[#666055]'
-          }`}
-        >
-          <FileText size={16} />
-          <span>Canvas</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setMobilePane('right')}
-          className={`flex flex-col items-center text-[10px] font-medium ${
-            mobilePane === 'right' ? 'text-[#FF5E1A]' : 'text-[#666055]'
-          }`}
-        >
-          <Layers size={16} />
-          <span>Design</span>
-        </button>
+          <RightToolbarPane />
+        </aside>
       </div>
 
-      {/* Modals */}
+      <nav aria-label="Editor panes" className="flex shrink-0 items-center justify-around border-t border-[#E8E4DC] bg-white py-1.5 lg:hidden">
+        {[
+          { id: 'left', label: 'Edit', icon: PenTool },
+          { id: 'canvas', label: 'Preview', icon: FileText },
+          { id: 'right', label: 'Design', icon: Palette },
+        ].map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={mobilePane === id}
+            onClick={() => setMobilePane(id)}
+            className={cn(
+              'flex flex-col items-center rounded-full px-5 py-1 text-[10px] font-semibold',
+              mobilePane === id ? 'bg-[#F5F2EC] text-[#1A1A1A]' : 'text-[#666055]'
+            )}
+          >
+            <Icon size={16} className={mobilePane === id ? 'text-[#FF5E1A]' : ''} />
+            {label}
+          </button>
+        ))}
+      </nav>
+
       <AboutCreatorModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <ImportResumeModal open={importOpen} onClose={() => setImportOpen(false)} />
-      <SavedResumesModal
-        open={historyOpen}
-        onClose={() => setHistoryOpen(false)}
-        onOpenImport={() => setImportOpen(true)}
-      />
+      <SavedResumesModal open={historyOpen} onClose={() => setHistoryOpen(false)} onOpenImport={() => setImportOpen(true)} />
     </div>
   )
 }
