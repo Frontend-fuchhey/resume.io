@@ -64,3 +64,122 @@ export const userPrompt = (messages, draft) =>
   `What the person told you, oldest first:\n${messages.map((m, i) => `[${i + 1}] ${m.question ? `(answering "${m.question}") ` : ''}${m.text}`).join('\n')}` +
   (draft ? `\n\nCurrent draft:\n${JSON.stringify(draft)}` : '')
 
+/* ---------- normalising ---------- */
+
+const PLACEHOLDER = /^(n\/?a|none|null|unknown|undefined|not (specified|provided|mentioned|stated|given)|your (name|email|phone)|company( name)?|school( name)?|university name|-+)$/i
+
+export function text(value, max = 120) {
+  if (typeof value !== 'string') return ''
+  const s = value.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, ' ').replace(/[\u2010\u2011]/g, '-').replace(/\s+/g, ' ').trim()
+  return PLACEHOLDER.test(s) || /^(\[.*\]|<.*>)$/.test(s) ? '' : s.slice(0, max)
+}
+const list = (value, max) => (Array.isArray(value) ? value.slice(0, max) : [])
+const rec = (value) => (value && typeof value === 'object' ? value : {})
+
+/* ---------- grounding: is it really in what the person wrote? ---------- */
+
+const words = (s) => s.normalize('NFKC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) || []
+
+// One letter added, dropped, changed or swapped: lets "univercity" support "University".
+function oneEdit(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false
+  let i = 0
+  while (i < a.length && a[i] === b[i]) i++
+  if (i === a.length && i === b.length) return true
+  return (
+    a.slice(i + 1) === b.slice(i + 1) ||
+    a.slice(i + 1) === b.slice(i) ||
+    a.slice(i) === b.slice(i + 1) ||
+    (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2))
+  )
+}
+
+const ALIASES = { javascript: 'js', typescript: 'ts', nodejs: 'node', reactjs: 'react', postgresql: 'postgres', kubernetes: 'k8s' }
+const FILLER = new Set('of the and at in for a an to with pvt ltd inc llc co private limited'.split(' '))
+// Ordinary words in names, where correcting the person's typo is wanted.
+const COMMON = new Set('university college school campus institute academy technology engineering management international company hospital'.split(' '))
+const GENERIC = new Set('skills skill management service services development work working tools technology basic advanced'.split(' '))
+const NUMBER_WORDS = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ')
+const VAGUE_COUNTS = ['dozens', 'hundred', 'hundreds', 'thousand', 'thousands', 'million', 'millions']
+const MONTHS = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?:[a-z]*)\b/g
+const digitRuns = (s) => s.replace(/(\d),(?=\d{3})/g, '$1').match(/\d+/g) || []
+const cleanUrl = (s) => s.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '')
+
+export function grounder(messages) {
+  const source = messages.join('\n')
+  const lower = source.toLowerCase()
+  const said = new Set(words(source))
+  const near = (w) => said.has(w) || said.has(ALIASES[w]) || (w.length >= 5 && [...said].some((s) => s.length >= 4 && oneEdit(w, s)))
+  const numbers = new Set(digitRuns(source))
+  NUMBER_WORDS.forEach((w, n) => said.has(w) && numbers.add(String(n)))
+  const ongoing = /\b(now|currently|present|since|still|am|ahile|aile|chu)\b/.test(lower)
+  const phones = (source.match(/\+?\d[\d ().-]{5,}\d/g) || []).map((p) => p.replace(/\D/g, ''))
+
+  const numbersOk = (s) =>
+    digitRuns(s).every((n) => numbers.has(n)) &&
+    words(s).every((w) => {
+      // "one" is ordinary English ("one-on-one"), not a claim.
+      const n = NUMBER_WORDS.indexOf(w)
+      if (n > 1) return said.has(w) || numbers.has(String(n))
+      return !VAGUE_COUNTS.includes(w) || said.has(w)
+    })
+
+  return {
+    numbersOk,
+    saidHowWell: /\b(native|mother|fluent(ly)?|advanced|intermediate|beginner|basic|good|little|well|ramro|thorai)\b/.test(lower),
+    /** Names (person, employer, school, place): every meaningful word must be theirs. */
+    name(value, max) {
+      const v = text(value, max)
+      const w = words(v).filter((x) => !FILLER.has(x))
+      if (!w.length || !w.every(near)) return ''
+      // Proper names keep the person's spelling: the model sometimes garbles them ("Neapali").
+      const theirs = v.replace(/[\p{L}\p{M}]+/gu, (x) => {
+        const k = x.toLowerCase()
+        if (said.has(k) || COMMON.has(k)) return x
+        const own = [...said].find((s) => oneEdit(k, s))
+        return own ? own[0].toUpperCase() + own.slice(1) : x
+      })
+      // Typed all in lower case: give names their capitals.
+      return theirs === theirs.toLowerCase() ? theirs.replace(/(^|\s)\p{L}/gu, (c) => c.toUpperCase()) : theirs
+    },
+    /** Skills, hobbies, certificates: at least one distinctive word must be theirs. */
+    mention(value, max) {
+      const v = text(value, max)
+      const all = words(v).filter((x) => !FILLER.has(x))
+      const w = all.filter((x) => !GENERIC.has(x))
+      // "C++" and "C#" tokenise to a bare letter, so compare those as written.
+      if (/[+#]/.test(v)) return lower.includes(v.toLowerCase()) ? v : ''
+      return (w.length ? w.some(near) : all.length && all.every(near)) ? v : ''
+    },
+    /** Free text with a number they never gave is dropped whole. */
+    line(value, max) {
+      const v = text(value, max)
+      return v && numbersOk(v) ? v : ''
+    },
+    prose(value, max) {
+      return text(value, max).split(/(?<=[.!?])\s+/).filter(numbersOk).join(' ')
+    },
+    email(value) {
+      const v = text(value)
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && lower.includes(v.toLowerCase()) ? v : ''
+    },
+    phone(value) {
+      const v = text(value, 30)
+      const d = v.replace(/\D/g, '')
+      return d.length >= 7 && phones.some((p) => p === d || p.endsWith(d)) ? v : ''
+    },
+    url(value) {
+      const v = text(value, 200)
+      const u = cleanUrl(v)
+      return /^[^\s@<>"']+\.[^\s<>"']+$/.test(u) && lower.includes(u) ? v : ''
+    },
+    dates(value) {
+      const v = text(value, 40)
+      const months = v.toLowerCase().match(MONTHS) || []
+      const monthsOk = months.every((m) => [...said].some((s) => s.startsWith(m.slice(0, 3))))
+      const supported = digitRuns(v).length || months.length || words(v).every(near) || (/^(present|current)$/i.test(v) && ongoing)
+      return v && numbersOk(v) && monthsOk && supported ? v : ''
+    },
+  }
+}
+
