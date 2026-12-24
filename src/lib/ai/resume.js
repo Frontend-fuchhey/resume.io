@@ -183,3 +183,103 @@ export function grounder(messages) {
   }
 }
 
+const LEVELS = {
+  native: ['Native / Bilingual', 5],
+  fluent: ['Fluent / Full Professional (C2)', 4],
+  advanced: ['Advanced / Professional Working (C1)', 3],
+  intermediate: ['Intermediate (B1/B2)', 2],
+  beginner: ['Beginner / Elementary (A1/A2)', 1],
+}
+
+/**
+ * Model output (or a draft echoed back by the browser, equally untrusted) to
+ * { draft, resume, questions, message }. `messages` are the only source of facts.
+ */
+export function sanitise(raw, messages) {
+  const r = rec(raw)
+  const g = grounder(messages)
+  const each = (value, max, map) => list(value, max).map((x) => map(rec(x))).filter(Boolean)
+  const flat = (value, max, map) => [...new Set(list(value, max).map(map).filter(Boolean))]
+  const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1)
+
+  const draft = {
+    fullName: g.name(r.fullName, 80),
+    jobTitle: capital(g.line(r.jobTitle, 80)),
+    email: g.email(r.email),
+    phone: g.phone(r.phone),
+    location: g.name(r.location, 80),
+    linkedin: g.url(r.linkedin),
+    portfolio: g.url(r.portfolio),
+    summary: g.prose(r.summary, 600),
+    experience: each(r.experience, 8, (x) => {
+      const e = {
+        role: capital(g.line(x.role, 80)),
+        company: g.name(x.company, 100),
+        location: g.name(x.location, 80),
+        dates: g.dates(x.dates),
+        bullets: flat(x.bullets, 6, (b) => g.line(b, 250)),
+      }
+      return e.role || e.company ? e : null
+    }),
+    education: each(r.education, 5, (x) => {
+      const e = { degree: g.line(x.degree, 120), school: g.name(x.school, 120), year: g.dates(x.year), focus: g.line(x.focus, 150) }
+      if (e.school.toLowerCase() === e.degree.toLowerCase()) e.school = ''
+      return e.degree || e.school ? e : null
+    }),
+    skills: each(r.skills, 6, (x) => {
+      const items = flat(x.items, 15, (s) => g.mention(s, 50))
+      return items.length ? { label: text(x.label, 40), items } : null
+    }),
+    projects: each(r.projects, 6, (x) => {
+      const p = { title: g.line(x.title, 100), techStack: flat(text(x.techStack, 150).split(/\s*,\s*/), 10, (s) => g.mention(s, 40)).join(', '), description: g.prose(x.description, 400), link: g.url(x.link) }
+      return p.title || p.description ? p : null
+    }),
+    certifications: each(r.certifications, 8, (x) => {
+      const c = { name: g.line(g.mention(x.name, 120), 120), issuer: g.name(x.issuer, 100), year: g.dates(x.year) }
+      return c.name ? c : null
+    }),
+    languages: each(r.languages, 8, (x) => {
+      const name = g.name(x.name, 40)
+      const level = text(x.level)
+      return name ? { name: name[0].toUpperCase() + name.slice(1).toLowerCase(), level: g.saidHowWell && LEVELS[level.toLowerCase()] ? level : '' } : null
+    }),
+    awards: each(r.awards, 6, (x) => {
+      const a = { title: g.line(g.mention(x.title, 120), 120), issuer: g.name(x.issuer, 100), date: g.dates(x.date), description: g.prose(x.description, 250) }
+      return a.title ? a : null
+    }),
+    hobbies: flat(r.hobbies, 10, (h) => g.mention(h, 50)),
+  }
+
+  return {
+    draft,
+    resume: toResume(draft),
+    questions: flat(r.questions, 3, (q) => text(q, 160)),
+    message: text(r.message, 300) || 'Here is a first draft. Please check every line.',
+  }
+}
+
+/** Draft to the store's shapes (factory.js). */
+function toResume(d) {
+  const { fullName, jobTitle, email, phone, location, linkedin, portfolio, summary } = d
+  return {
+    basic: { ...freshBasic(), fullName, jobTitle, email, phone, location, linkedin, portfolio, summary },
+    experience: d.experience.map(({ dates, bullets, ...e }) => ({
+      ...freshExperience(),
+      ...e,
+      dateStr: dates,
+      current: /\b(present|current|now)\b/i.test(dates),
+      bullets: bullets.length ? bullets : [''],
+    })),
+    education: d.education.map(({ year, ...e }) => ({ ...freshEducation(), ...e, gradYear: year })),
+    skillGroups: d.skills.map((s) => ({ ...freshSkillGroup(), ...s })),
+    projects: d.projects.map((p) => ({ ...freshProject(), ...p, name: p.title })),
+    certifications: d.certifications.map((c) => ({ ...freshCertification(), ...c })),
+    // rating 3 (the middle) when no level was stated: freshLanguage would claim "Fluent".
+    languages: d.languages.map(({ name, level }) => {
+      const [label, rating] = LEVELS[level.toLowerCase()] || ['', 3]
+      return { ...freshLanguage(), name, level: label, rating }
+    }),
+    awards: d.awards.map((a) => ({ ...freshAward(), ...a })),
+    hobbies: d.hobbies.map((name) => ({ ...freshHobby(), name })),
+  }
+}
