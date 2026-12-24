@@ -57,170 +57,139 @@ export function Wizard({ onFinish, onExit }) {
     window.scrollTo(0, 0)
   }
 
-  const finish = () => {
-    if (errors.length) {
-      setIdx(0)
+  const next = () => {
+    if (errors.length && (idx === 0 || last)) {
+      goTo(0)
       setAttempted(true)
-      toast('Please enter your full name to generate the resume file', 'error')
+      toast(last ? 'Please enter your full name to generate the resume file' : errors[0], 'error')
       return
     }
-    toast('Profile setup complete — welcome to the 3-pane Live Studio ✨')
-    onFinish()
-  }
-
-  const handleImportSuccess = () => {
-    onFinish()
+    if (last) {
+      toast('Your resume is ready. Fine-tune it in the editor')
+      onFinish()
+      return
+    }
+    goTo(idx + 1)
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FBF9F5] text-[#1A1A1A]">
-      {/* Top bar */}
-      <header className="mx-auto flex w-full max-w-4xl items-center justify-between px-5 py-5">
-        <button onClick={onExit} className="text-sm font-semibold transition-opacity hover:opacity-80" aria-label="Leave wizard">
-          <img
-            src={resumeIoLogo}
-            alt="resume.io"
-            className="h-8 w-auto object-contain"
-          />
+    <div className="min-h-screen text-[#1A1A1A]">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <button type="button" onClick={onExit} aria-label="Leave and go home" className="rounded-lg">
+          <Brand size={32} />
         </button>
-
-        <button
-          type="button"
-          onClick={() => setImportOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E2DC] bg-white px-3 py-1.5 text-xs font-semibold text-[#1A1A1A] hover:border-[#FF5E1A] hover:text-[#FF5E1A] hover:bg-[#FFF3EB] transition-all shadow-xs"
-        >
-          <FileUp size={14} className="text-[#FF5E1A]" />
-          <span>Import Existing CV (.pdf, .docx)</span>
+        <button type="button" onClick={() => setImportOpen(true)} className="btn-outline !px-4 !py-1.5 !text-xs">
+          <FileUp size={13} />
+          <span className="sm:hidden">Import CV</span>
+          <span className="hidden sm:inline">Import existing CV</span>
         </button>
       </header>
 
-      {/* Progress pills */}
-      <div className="mx-auto flex w-full max-w-4xl items-center gap-1.5 px-5">
-        {STEPS.map((s, i) => {
-          const done = i < idx
-          const active = i === idx
-          const Icon = s.icon
-          return (
-            <div key={s.id} className="flex flex-1 flex-col items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => (i < idx ? setIdx(i) : undefined)}
-                disabled={i > idx}
-                className={cn(
-                  'relative flex h-8 w-8 items-center justify-center rounded-full border transition-all',
-                  done && 'border-[#D1EED5] bg-[#EBF7EE] text-[#1E7E34]',
-                  active && 'border-[#FF5E1A] bg-[#FF5E1A] text-white shadow-[0_2px_8px_rgba(255,94,26,0.35)]',
-                  !done && !active && 'border-[#E8E4DC] bg-white text-[#B0A99F]'
-                )}
-                title={s.label}
-              >
-                <Icon size={14} strokeWidth={2.2} />
-              </button>
-              <span className="hidden text-[10px] font-semibold sm:block" style={{ color: active ? '#FF5E1A' : done ? '#1E7E34' : '#8C857B' }}>
-                {s.label}
-              </span>
-            </div>
-          )
-        })}
-      </div>
+      <main className="mx-auto w-full max-w-6xl px-3 pb-10 sm:px-6">
+        <div className="rounded-[22px] border border-[#E8E4DC] bg-white shadow-[0_18px_40px_-22px_rgba(107,58,26,0.25)]">
+          <ol aria-label="Steps" className="no-scrollbar flex items-center gap-2 overflow-x-auto border-b border-[#E8E4DC] px-3 py-3 sm:px-5">
+            {STEPS.map((s, i) => {
+              const current = i === idx
+              const done = i <= reached && !current
+              return (
+                <li key={s.id} ref={current ? currentRef : null} className="flex flex-1 items-center gap-2 last:flex-none">
+                  <button
+                    type="button"
+                    onClick={() => goTo(i)}
+                    disabled={i > reached}
+                    aria-current={current ? 'step' : undefined}
+                    aria-label={`Step ${i + 1}: ${s.label}`}
+                    className="flex shrink-0 items-center gap-1.5 rounded-full p-1 text-[11.5px] font-semibold text-[#666055] enabled:hover:text-[#1A1A1A]"
+                  >
+                    <span
+                      className={cn(
+                        'grid h-6 w-6 place-items-center rounded-full border-2 text-[11px]',
+                        done && 'border-[#FF5E1A] bg-[#FF5E1A] text-white',
+                        current && 'border-[#FF5E1A] text-[#1A1A1A] ring-4 ring-[#FF5E1A]/15',
+                        !done && !current && 'border-[#DDD7CC]'
+                      )}
+                    >
+                      {done ? <Check size={12} strokeWidth={3} /> : i + 1}
+                    </span>
+                    <span className={current ? 'text-[#1A1A1A]' : 'hidden xl:inline'}>{s.label}</span>
+                  </button>
+                  {i < STEPS.length - 1 && <span aria-hidden className="h-0.5 min-w-[10px] flex-1 bg-[#E8E4DC]" />}
+                </li>
+              )
+            })}
+          </ol>
 
-      {/* Form card */}
-      <div className="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-6">
-        <div className="rounded-2xl border border-[#E8E4DC] bg-white p-5 shadow-card sm:p-8">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-orange-50 rounded-xl text-[#FF5E1A]">
-                <StepIcon size={20} />
-              </div>
-              <div>
-                <h2 className="text-xl font-bold text-gray-900">{step.label}</h2>
-                <p className="text-xs text-gray-500">
-                  {step.blurb}
-                </p>
-              </div>
-            </div>
-
-            {/* Relocated Step Badge */}
-            <span className="text-xs font-semibold px-3 py-1 bg-gray-100 text-gray-600 rounded-full border border-gray-200">
-              Step {currentStep} of {totalSteps}
-            </span>
-          </div>
-
-          {/* Quick Import existing CV Banner on Step 1 */}
-          {idx === 0 && (
-            <div className="mb-4 flex items-center justify-between rounded-xl border border-[#E8E4DC] bg-[#FFF8F5] p-3 text-xs text-[#1A1A1A]">
-              <div className="flex items-center gap-2">
-                <Sparkles size={16} className="text-[#FF5E1A] shrink-0" />
-                <span>Already have a CV? Skip manual typing by importing your .pdf or .docx file.</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setImportOpen(true)}
-                className="shrink-0 font-bold text-[#FF5E1A] hover:underline ml-2"
-              >
-                Import CV →
-              </button>
-            </div>
-          )}
-
-          {attempted && idx === 0 && errors.length > 0 && (
-            <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-medium text-rose-700">
-              {errors.map((e) => (
-                <p key={e}>• {e}</p>
-              ))}
-            </div>
-          )}
-
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={step.id}
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -24 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
+          <div className="grid lg:grid-cols-2">
+            <form
+              noValidate
+              className="min-w-0 p-4 sm:p-7"
+              onSubmit={(e) => {
+                e.preventDefault()
+                next()
+              }}
+              // Enter in a text field must not skip to the next step
+              onKeyDown={(e) => e.key === 'Enter' && e.target.tagName === 'INPUT' && e.preventDefault()}
             >
-              <StepBody stepId={step.id} />
-            </motion.div>
-          </AnimatePresence>
-        </div>
+              <p className="text-[11px] font-semibold text-[#666055]">
+                Step {idx + 1} of {STEPS.length}
+              </p>
+              <h1 className="text-2xl font-bold tracking-tight">
+                {step.title[0]} <span className="font-display font-normal text-[#FF5E1A]">{step.title[1]}</span>
+              </h1>
+              <p className="mb-5 text-[13px] text-[#666055]">{step.blurb}</p>
 
-        {/* Footer nav */}
-        <div className="mt-6 flex items-center justify-between">
-          <Button
-            variant="ghost"
-            onClick={() => (idx === 0 ? onExit() : setIdx((i) => i - 1))}
-            className={cn(idx === 0 && 'border-transparent bg-transparent text-[#666055]')}
-          >
-            ← {idx === 0 ? 'Back to Home' : 'Back'}
-          </Button>
-          <Button
-            onClick={next}
-            size="lg"
-            className="min-w-[190px] !bg-[#FF5E1A] hover:!bg-[#E04D0E] !text-white"
-          >
-            {idx === STEPS.length - 1 ? 'Open Live Studio →' : idx === STEPS.length - 2 ? 'Almost done →' : 'Continue →'}
-          </Button>
-        </div>
-      </div>
+              {attempted && idx === 0 && errors.length > 0 && (
+                <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-medium text-rose-700">
+                  {errors.map((e) => (
+                    <p key={e}>• {e}</p>
+                  ))}
+                </div>
+              )}
 
-      {/* Import Modal */}
-      <ImportResumeModal
-        open={importOpen}
-        onClose={() => setImportOpen(false)}
-        onImportSuccess={handleImportSuccess}
-      />
+              <AnimatePresence mode="wait">
+                <motion.div key={step.id} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.18 }}>
+                  <step.Body />
+                </motion.div>
+              </AnimatePresence>
+
+              <p className="mt-4 flex gap-2 rounded-2xl border border-dashed border-[#DDD7CC] bg-[#FBF9F5] px-3.5 py-3 text-[11.5px] leading-relaxed text-[#403D39]">
+                <Lightbulb size={14} className="mt-0.5 shrink-0 text-[#FF5E1A]" />
+                {step.tip}
+              </p>
+
+              <div className="mt-6 flex items-center justify-between gap-3">
+                <button type="button" onClick={() => (idx === 0 ? onExit() : goTo(idx - 1))} className="btn-outline !px-4 !py-1.5 !text-xs">
+                  <ArrowLeft size={13} />
+                  {idx === 0 ? 'Home' : 'Back'}
+                </button>
+                <button type="submit" className="btn-primary !text-xs">
+                  {last ? 'Open the editor' : 'Continue'}
+                  <ArrowRight size={13} />
+                </button>
+              </div>
+            </form>
+
+            <aside aria-label="Live preview" className="hidden rounded-br-[22px] border-l border-[#E8E4DC] bg-[#EFEBE4] p-6 lg:block">
+              <div className="sticky top-4 flex flex-col items-center gap-3">
+                <p className="text-[11px] font-semibold text-[#666055]">
+                  {hasResumeData(resume) ? 'Live preview' : 'Sample shown. Yours appears as you type'}
+                  {template && ` · ${template.name}`}
+                </p>
+                <div className="overflow-hidden rounded-md bg-white shadow-sheet">
+                  <TemplateThumb
+                    id={resume.templateId}
+                    accent={resume.formatting?.accentColor}
+                    width={390}
+                    resume={hasResumeData(resume) ? resume : undefined}
+                  />
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </main>
+
+      <ImportResumeModal open={importOpen} onClose={() => setImportOpen(false)} onImportSuccess={onFinish} />
     </div>
   )
-}
-
-function StepBody({ stepId }) {
-  if (stepId === 'basic') return <BasicForm />
-  if (stepId === 'summary') return <SummaryForm />
-  if (stepId === 'experience') return <ExperienceManager />
-  if (stepId === 'education') return <EducationManager />
-  if (stepId === 'projects') return <ProjectsManager />
-  if (stepId === 'websites') return <WebsitesManager />
-  if (stepId === 'skills') return <SkillsManager />
-  if (stepId === 'hobbies') return <HobbiesManager />
-  return <TemplateGrid />
 }
