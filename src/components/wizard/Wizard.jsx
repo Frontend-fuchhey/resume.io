@@ -1,21 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import {
-  Briefcase,
-  FileText,
-  FileUp,
-  FolderGit2,
-  Globe,
-  GraduationCap,
-  Heart,
-  LayoutTemplate,
-  Sparkles,
-  Tag,
-} from 'lucide-react'
-import resumeIoLogo from '@/assets/resume-io.png'
-import { Button } from '../ui/primitives'
+import { ArrowLeft, ArrowRight, Check, FileUp, Lightbulb } from 'lucide-react'
+import { Brand } from '../brand'
 import { toast } from '../../store/useUIStore'
-import { useResumeStore } from '../../store/useResumeStore'
+import { hasResumeData, useResumeStore } from '../../store/useResumeStore'
 import { BasicForm, EMAIL_RE } from '../forms/BasicForm'
 import { SummaryForm } from '../forms/SummaryForm'
 import { ExperienceManager } from '../forms/ExperienceManager'
@@ -24,50 +12,49 @@ import { ProjectsManager } from '../forms/ProjectsManager'
 import { WebsitesManager } from '../forms/WebsitesManager'
 import { SkillsManager } from '../forms/SkillsManager'
 import { HobbiesManager } from '../forms/HobbiesManager'
-import { TemplateGrid } from './TemplateGrid'
+import { TemplatePicker } from '../ui/TemplatePicker'
+import { TemplateThumb } from '../templates/TemplateThumb'
 import { ImportResumeModal } from '../modals/ImportResumeModal'
+import { TEMPLATE_BY_ID } from '../../config/templates'
 import { cn } from '../../lib/utils'
 
 const STEPS = [
-  { id: 'basic', label: 'Personal Details', icon: FileText, blurb: 'Name, professional headline and contact info — drives the PDF filename.' },
-  { id: 'summary', label: 'Summary', icon: FileText, blurb: 'Brief executive bio highlighting your domain and strongest achievements.' },
-  { id: 'experience', label: 'Experience', icon: Briefcase, blurb: 'Chronological roles and key milestones.' },
-  { id: 'education', label: 'Education', icon: GraduationCap, blurb: 'Degrees, schools and graduation credentials.' },
-  { id: 'projects', label: 'Projects', icon: FolderGit2, blurb: 'Key initiatives, portfolio highlights, campaigns, and accomplishments.' },
-  { id: 'websites', label: 'Social & Links', icon: Globe, blurb: 'Portfolio, LinkedIn, GitHub and online profiles.' },
-  { id: 'skills', label: 'Skills', icon: Tag, blurb: 'Categorized keywords recruiters and ATS screeners target.' },
-  { id: 'hobbies', label: 'Hobbies', icon: Heart, blurb: 'Personal passions and activities.' },
-  { id: 'template', label: 'Template', icon: LayoutTemplate, blurb: 'Choose a starting template — switch anytime in the 3-pane studio.' },
+  { id: 'basic', label: 'Personal', title: ['Let’s start with', 'you'], blurb: 'These go at the top of your resume.', tip: 'A professional email looks like name.surname@… and your full name becomes the PDF file name.', Body: BasicForm },
+  { id: 'summary', label: 'Summary', title: ['Your story in', 'short'], blurb: 'Two or three lines on what you do best.', tip: 'Name your field, your years of experience and one result you are proud of.', Body: SummaryForm },
+  { id: 'experience', label: 'Experience', title: ['Where have you', 'worked?'], blurb: 'Start with your latest role.', tip: 'Begin each bullet with a verb (Led, Built, Cut) and add a number where you can.', Body: ExperienceManager },
+  { id: 'education', label: 'Education', title: ['What did you', 'study?'], blurb: 'Degrees, schools and courses.', tip: 'No degree? A course or certificate counts too.', Body: EducationManager },
+  { id: 'projects', label: 'Projects', title: ['Show what you’ve', 'made'], blurb: 'Projects, campaigns or anything you shipped.', tip: 'Say what it was, what you did and what changed because of it.', Body: ProjectsManager },
+  { id: 'websites', label: 'Links', title: ['Where can they', 'find you?'], blurb: 'Portfolio, LinkedIn, GitHub and other profiles.', tip: 'Only add pages you would be happy for a recruiter to open.', Body: WebsitesManager },
+  { id: 'skills', label: 'Skills', title: ['What are you', 'great at?'], blurb: 'Grouped keywords that recruiters search for.', tip: 'Borrow the exact words from the job advert when they are true for you.', Body: SkillsManager },
+  { id: 'hobbies', label: 'Hobbies', title: ['And outside', 'work?'], blurb: 'Optional, but it makes you a person.', tip: 'Two or three is plenty. Skip this step if you prefer.', Body: HobbiesManager },
+  { id: 'template', label: 'Template', title: ['Pick your', 'look'], blurb: 'You can switch any time without losing a word.', tip: 'Applying through online job portals? Single-column layouts are the safest.', Body: () => <TemplatePicker width={128} /> },
 ]
 
 export function Wizard({ onFinish, onExit }) {
-  const basic = useResumeStore((s) => s.basic)
+  const resume = useResumeStore()
   const [idx, setIdx] = useState(0)
+  const [reached, setReached] = useState(0)
   const [attempted, setAttempted] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
+  const currentRef = useRef(null)
 
+  const { basic } = resume
   const errors = []
   if (!basic.fullName?.trim()) errors.push('Full name is required')
   if (basic.email?.trim() && !EMAIL_RE.test(basic.email.trim())) errors.push('Email address format is invalid')
 
   const step = STEPS[idx]
-  const StepIcon = step.icon
-  const currentStep = idx + 1
-  const totalSteps = STEPS.length
+  const last = idx === STEPS.length - 1
+  const template = TEMPLATE_BY_ID[resume.templateId]
 
-  const next = () => {
-    if (idx === 0) {
-      if (errors.length) {
-        setAttempted(true)
-        toast('Please enter your full name first', 'error')
-        return
-      }
-    }
-    if (idx === STEPS.length - 1) {
-      finish()
-      return
-    }
-    setIdx((i) => i + 1)
+  useEffect(() => {
+    currentRef.current?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [idx])
+
+  const goTo = (i) => {
+    setIdx(i)
+    setReached((r) => Math.max(r, i))
+    window.scrollTo(0, 0)
   }
 
   const finish = () => {
