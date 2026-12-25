@@ -113,9 +113,17 @@ async function chat(request, env) {
   return json(200, { resume, draft: next, questions, message })
 }
 
-
 export default {
   async fetch(request, env) {
-    return env.ASSETS.fetch(request)
+    const { pathname } = new URL(request.url)
+    if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(request)
+    try {
+      if (pathname !== '/api/chat') throw new ChatError(404, 'not_found', 'Not found.')
+      return await chat(request, env)
+    } catch (err) {
+      if (err instanceof ChatError) return json(err.status, { error: { code: err.code, message: err.message } })
+      console.error('chat failed', err?.message)
+      return json(500, { error: { code: 'unavailable', message: busy().message } })
+    }
   },
 }
