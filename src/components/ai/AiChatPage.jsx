@@ -206,6 +206,25 @@ export default function AiChatPage() {
           </div>
         </section>
 
+        <section aria-label="Resume preview" className="min-w-0 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-bold">Your draft</h2>
+            <button type="button" onClick={openInEditor} disabled={!preview || Boolean(pending)} className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-charcoal px-4 py-2 text-xs font-semibold transition hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-30 motion-reduce:transform-none">
+              Open in editor <ArrowRight size={14} aria-hidden="true" className="text-studioOrange" />
+            </button>
+          </div>
+          <div ref={paper}>
+            {preview && width > 0 ? (
+              <div className="mx-auto w-fit overflow-hidden rounded-lg shadow-sheet">
+                <TemplateThumb id={TEMPLATE} width={width} resume={preview} />
+              </div>
+            ) : (
+              <p className="grid min-h-[240px] place-items-center rounded-2xl border border-dashed border-sand-deep bg-white/70 px-6 text-center text-sm text-earth">
+                Your resume appears here after your first message.
+              </p>
+            )}
+          </div>
+        </section>
       </main>
     </div>
   )
