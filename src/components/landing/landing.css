@@ -282,3 +282,63 @@ html:has(.lp){scroll-behavior:smooth}
 :where(.lp) .mark path{stroke-dashoffset:0}
 }
 
+/* ---- app additions (not in the mock) ---- */
+.b .nav button:where(:not([inert] *)).nl{background:none;border:0;font:inherit;cursor:pointer}
+.b .nav>.nl[aria-current]:after{clip-path:inset(0)}
+:where(.lp) .nav .logo a:where(:not([inert] *)){display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+:where(.lp) .site button:where(:not([inert] *)){display:block;background:none;border:0;padding:4px 0;font:inherit;color:inherit;cursor:pointer}
+:where(.lp) .site button:where(:not([inert] *)):hover{color:#fff}
+:where(.lp) .faq details:where(:not([inert] *)),:where(.lp) #how,:where(.lp) #templates{scroll-margin-top:20px}
+:where(.lp) .page{min-height:70vh}
+.b .page .sec{animation:none;padding-top:30px}
+.b .page .nav{padding:0}
+:where(.lp) .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px;margin-top:30px}
+:where(.lp) .rc{padding:16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+:where(.lp) .rc .open{position:relative;background:#F2EFEA;border:1px solid var(--line);border-radius:14px;padding:14px;width:100%;display:flex;justify-content:center;transition:.25s}
+:where(.lp) .rc .open>button:where(:not([inert] *)){position:absolute;inset:0;background:none;border:0;border-radius:14px;cursor:pointer}
+:where(.lp) .rc .open:hover{border-color:var(--ink)}
+.b .rc>h2:where(:not([inert] *)){font-size:14px;letter-spacing:0;overflow-wrap:anywhere}
+:where(.lp) .rc small:where(:not([inert] *)){font-size:11.5px;color:var(--mute)}
+:where(.lp) .rc .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:12px;font-weight:600}
+:where(.lp) .rc .acts button:where(:not([inert] *)){font:600 12px Poppins;background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 12px;cursor:pointer;color:var(--ink)}
+:where(.lp) .rc .acts button:where(:not([inert] *)):hover{border-color:var(--ink)}
+:where(.lp) .rc .acts button:where(:not([inert] *)).danger{color:#B42318;border-color:#FBD5D0}
+:where(.lp) .empty{margin-top:30px;padding:48px 24px;text-align:center}
+:where(.lp) .page-head{text-align:center}
+:where(.lp) .page-head p:where(:not([inert] *)){margin-top:8px}
+:where(.lp) .page-head .btn{margin-top:18px}
+:where(.lp) button:where(:not([inert] *)):focus-visible,:where(.lp) a:where(:not([inert] *)):focus-visible,:where(.lp) summary:where(:not([inert] *)):focus-visible{outline:3px solid var(--or);outline-offset:3px}
+@media(max-width:900px){
+.b .nav{flex-wrap:wrap;height:auto;padding:14px 18px 8px;gap:8px 18px}
+.b .page .nav{padding:14px 0 8px}
+.b .nav>.nl{order:3;font-size:12.5px}
+.b .nav .star{order:4;margin-left:auto}
+}
+@media(max-width:600px){
+:where(.lp) .wrap{padding:0 18px}
+.b h2:where(:not([inert] *)){font-size:26px}
+.b .nav{column-gap:14px}
+.b .nav .logo{font-size:18px}
+:where(.lp) .site .wrap>div{grid-column:1/-1}
+:where(.lp) .ways{display:grid;grid-template-columns:auto 1fr;justify-items:start;gap:10px 12px}
+:where(.lp) .way+.way{grid-column:2;border-left:0;padding-left:0}
+.b .nav .logo a:where(:not([inert] *)){gap:7px}
+.b .nav .logo img{width:32px;height:32px}
+.b .nav .logo i:where(:not([inert] *)){font-size:20px}
+.b .nav .cta{padding:8px 12px;font-size:12px;gap:6px}
+.b .copy{padding:20px 18px 30px}
+.b .canvas{padding:18px 8px}
+.b .canvas .sheet{--z:.88}
+.b .form{padding:20px}
+}
+@media(max-width:410px){
+:where(.lp) .ba{zoom:.86}
+}
+@media(prefers-reduced-motion:reduce){
+html:has(.lp){scroll-behavior:auto}
+:where(.lp) *,:where(.lp) *::before,:where(.lp) *::after{animation:none!important;transition:none!important}
+}
+/* thumbnails get the paper edge the mock's sheets have */
+:where(.lp) .sheet>[inert],:where(.lp) .tc .frame>[inert],:where(.lp) dialog>[inert],:where(.lp) .rc .open>[inert]{border-radius:4px;box-shadow:0 1px 3px #0002,0 16px 34px -20px #6b3a1a77}
+:where(.lp) .tc .badge{top:5px;left:8px}
+:where(.lp) [inert]{line-height:1.5;letter-spacing:normal}
