@@ -1,317 +1,103 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
-import {
-  ArrowRight,
-  FileDown,
-  FileUp,
-  FolderOpen,
-  Layers,
-  LayoutTemplate,
-  PenTool,
-  ShieldCheck,
-  Sparkles,
-  Wand2,
-  UserCircle2,
-} from "lucide-react";
-import logoImg from '../assets/resume-io.png';
-import { Button } from "../ui/primitives";
+import { Fragment, useEffect, useState } from 'react'
+import { TEMPLATE_BY_ID } from '../../config/templates'
+import { navigate } from '../../lib/router'
+import { hasResumeData, useResumeStore } from '../../store/useResumeStore'
+import { TemplateThumb } from '../templates/TemplateThumb'
+import { reveal } from './actions'
+import { Page } from './Chrome'
+import { Hero } from './Hero'
+import { Paper } from './Paper'
+import { TemplateSection } from './TemplateSection'
 
-function Link({ to = '/', className, children, ...props }) {
+// nine sheets per half: enough that the loop never shows a gap
+const STRIP = ['ats-studio', 'classic', 'sidebar', 'headline', 'minimal', 'timeline', 'portrait', 'serif', 'edge'].map((id) => TEMPLATE_BY_ID[id])
+const FAN = [['classic', '#1A1A1A'], ['headline', '#1F3A5F'], ['sidebar', '#0F766E']]
+const STEPS = ['Template', 'Personal', 'Experience', 'Education', 'Skills', 'Finish']
+const FIELDS = [['name', 'Full name', 'full'], ['role', 'Job title', 'full'], ['website', 'Website'], ['location', 'Location']]
+// keep in step with the FAQPage JSON-LD in index.html
+const FAQ = [
+  ['free', 'Is this resume builder free?', 'Yes. You can write, style and download your resume without paying or creating an account.'],
+  ['ats', 'Are the resume templates ATS friendly?', 'The single-column templates are built for applicant tracking systems: real text, standard headings and a simple reading order.'],
+  ['make', 'How do I make a resume?', 'Add your details, work experience, education and skills, choose a template, then download the PDF. You can also upload an old CV and edit it.'],
+  ['privacy', 'Where is my data stored?', 'Your resumes are saved in your own browser. If you use AI drafting, the text you type there is sent to an AI service so it can write your draft.'],
+  ['cv-vs-resume', 'What is the difference between a CV and a resume?', 'A resume is a short, targeted summary, usually one or two pages. A CV is a longer record of your whole career, common in academic work.'],
+]
+
+function EditorPreview() {
+  const [data, setData] = useState({ name: 'Shrawan Karki', role: 'Frontend Developer', website: 'shrawankarki.com.np', location: 'Morang, Nepal' })
   return (
-    <a href={to} className={className} {...props}>
-      {children}
-    </a>
-  );
-}
-import { TEMPLATES } from "../../config/templates";
-import { MiniPreview } from "../wizard/TemplateGrid";
-import { hasResumeData, useResumeStore } from "../../store/useResumeStore";
-import { AboutCreatorModal } from "../AboutCreatorModal";
-import { ImportResumeModal } from "../modals/ImportResumeModal";
-import { SavedResumesModal } from "../modals/SavedResumesModal";
-
-const FEATURES = [
-  {
-    icon: Wand2,
-    title: "Guided Studio Setup",
-    body: "A focused, human-centered flow collects details without blank-page anxiety. No dummy text prefilled.",
-  },
-  {
-    icon: PenTool,
-    title: "3-Pane Live Studio",
-    body: "Edit bullets, tweak formatting, adjust line height, and toggle layouts with immediate real-time rendering.",
-  },
-  {
-    icon: FileDown,
-    title: "Vector-Text ATS PDF",
-    body: "Selectable vector text layers strictly named [User_Name]-resume.pdf, guaranteed to pass robotic screeners.",
-  },
-];
-
-const fadeUp = {
-  initial: { opacity: 0, y: 16 },
-  animate: { opacity: 1, y: 0 },
-};
-
-export function Landing({ onStart, onContinue, onSample }) {
-  const hasData = useResumeStore((s) => hasResumeData(s));
-  const [aboutOpen, setAboutOpen] = useState(false);
-  const [importOpen, setImportOpen] = useState(false);
-  const [historyOpen, setHistoryOpen] = useState(false);
-
-  const handleImportSuccess = () => {
-    onContinue();
-  };
-
-  const handleSelectResume = () => {
-    onContinue();
-  };
-
-  return (
-    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col px-5 pb-16">
-      <header className="flex items-center justify-between py-6">
-        <Link className="flex items-center" to="/">
-          <img 
-            src={logoImg} 
-            alt="resume.io" 
-            className="h-8 w-auto object-contain hover:opacity-90 transition-opacity" 
-          />
-        </Link>
-        <div className="flex items-center gap-2">
-          {/* ── My Resumes button ── */}
-          <button
-            type="button"
-            onClick={() => setHistoryOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E2DC] bg-white px-3 py-2 text-[12px] font-semibold text-[#1A1A1A] shadow-sm transition-all hover:border-[#FF5E1A] hover:text-[#FF5E1A] hover:bg-[#FFF3EB] active:scale-[0.97]"
-            style={{ fontFamily: "'Poppins', sans-serif" }}
-          >
-            <FolderOpen size={14} className="text-[#FF5E1A]" />
-            <span>My Resumes</span>
-          </button>
-
-          {/* ── Import Existing CV button ── */}
-          <button
-            type="button"
-            onClick={() => setImportOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E2DC] bg-white px-3 py-2 text-[12px] font-semibold text-[#1A1A1A] shadow-sm transition-all hover:border-[#FF5E1A] hover:text-[#FF5E1A] hover:bg-[#FFF3EB] active:scale-[0.97]"
-            style={{ fontFamily: "'Poppins', sans-serif" }}
-          >
-            <FileUp size={14} className="text-[#FF5E1A]" />
-            <span className="hidden sm:inline">Import CV</span>
-          </button>
-
-          {/* ── About Creator button ── */}
-          <button
-            type="button"
-            onClick={() => setAboutOpen(true)}
-            className="group inline-flex items-center gap-1.5 rounded-xl border border-[#E5E2DC] bg-white px-3 py-2 text-[12px] font-semibold text-[#666055] shadow-sm transition-all hover:border-[#FF5E1A] hover:text-[#FF5E1A] hover:bg-[#FFF3EB] active:scale-[0.97]"
-            style={{ fontFamily: "'Poppins', sans-serif" }}
-            aria-label="About Creator"
-          >
-            <UserCircle2 size={15} className="transition-colors group-hover:text-[#FF5E1A]" />
-            <span className="hidden sm:inline">About</span>
-          </button>
+    <div className="sec">
+      <div className="label">
+        <h2>The <span className="cur">editor</span></h2>
+        <p>One clear step at a time, with your page beside you.</p>
+      </div>
+      <div className="card win">
+        <div className="stepper" aria-hidden="true">
+          {STEPS.map((s, i) => (
+            <Fragment key={s}>
+              {i > 0 && <i />}
+              <span className={i === 0 ? 'done' : i === 1 ? 'now' : ''}><b>{i === 0 ? '✓' : i + 1}</b>{s}</span>
+            </Fragment>
+          ))}
         </div>
-      </header>
-
-      {/* Hero */}
-      <section className="flex flex-col items-center pt-8 text-center sm:pt-14">
-        <motion.h1
-          {...fadeUp}
-          transition={{ delay: 0.05 }}
-          className="mt-6 max-w-2xl text-4xl font-extrabold leading-[1.12] tracking-tight text-[#1A1A1A] sm:text-6xl select-none"
-        >
-          Craft your resume with{" "}
-          <span className="font-display italic text-[#FF5E1A] font-normal">
-            studio precision
-          </span>
-          .
-        </motion.h1>
-
-        <motion.p
-          {...fadeUp}
-          transition={{ delay: 0.1 }}
-          className="mt-5 max-w-xl text-base leading-relaxed text-[#666055] sm:text-lg select-none"
-        >
-          A high-end 3-pane live canvas editor designed with Impeccable spatial
-          rhythm. Zero dummy clutter, instantaneous formatting controls, and
-          strict vector PDF exports.
-        </motion.p>
-
-        <motion.div
-          {...fadeUp}
-          transition={{ delay: 0.16 }}
-          className="mt-8 flex flex-wrap items-center justify-center gap-3"
-        >
-          <Button
-            size="lg"
-            onClick={onStart}
-            className="!bg-[#FF5E1A] hover:!bg-[#E04D0E] !text-white shadow-md"
-          >
-            <Wand2 size={16} />
-            Launch Resume Studio
-          </Button>
-
-          {/* Import / Edit Existing CV Hero Button */}
-          <Button
-            size="lg"
-            variant="ghost"
-            onClick={() => setImportOpen(true)}
-            className="border border-[#E5E2DC] bg-white text-[#1A1A1A] hover:border-[#FF5E1A] hover:bg-[#FFF3EB] hover:text-[#FF5E1A] shadow-sm"
-          >
-            <FileUp size={16} className="text-[#FF5E1A]" />
-            Import / Edit Existing CV
-          </Button>
-
-          {hasData ? (
-            <Button variant="ghost" size="lg" onClick={onContinue}>
-              Continue Editing <ArrowRight size={15} />
-            </Button>
-          ) : (
-            <Button variant="ghost" size="lg" onClick={onSample}>
-              Load Sample Profile
-            </Button>
-          )}
-        </motion.div>
-
-        {/* Stat strip */}
-        <motion.div
-          {...fadeUp}
-          transition={{ delay: 0.22 }}
-          className="mt-12 grid w-full max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4"
-        >
-          {[
-            { icon: Wand2, k: "7", v: "Core Sections" },
-            { icon: LayoutTemplate, k: "4", v: "Curated Layouts" },
-            { icon: PenTool, k: "3-Pane", v: "Live Canvas" },
-            { icon: ShieldCheck, k: "100%", v: "ATS Text Layers" },
-          ].map((s) => (
-            <div
-              key={s.v}
-              className="flex flex-col items-center gap-1 rounded-xl border border-[#E8E4DC] bg-white px-3 py-4 shadow-card select-none"
-            >
-              <s.icon size={16} className="text-[#FF5E1A]" />
-              <span className="text-xl font-bold text-[#1A1A1A]">{s.k}</span>
-              <span className="text-[11px] font-medium text-[#666055]">
-                {s.v}
-              </span>
+        <div className="ed">
+          <div className="form">
+            <h3>Let's start with <span className="cur">you</span></h3>
+            <p className="lead" style={{ fontSize: 12.5, marginBottom: 18 }}>These go at the top of your resume. Type to try it.</p>
+            <div className="g2">
+              {FIELDS.map(([key, label, cls]) => (
+                <label key={key} className={cls}>
+                  {label}
+                  <input value={data[key]} onChange={(e) => setData({ ...data, [key]: e.target.value })} />
+                </label>
+              ))}
             </div>
-          ))}
-        </motion.div>
-      </section>
-
-      {/* Features */}
-      <section className="mt-16 grid gap-4 md:grid-cols-3">
-        {FEATURES.map((f, i) => (
-          <motion.div
-            key={f.title}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.08 }}
-            className="rounded-xl border border-[#E8E4DC] bg-white p-5 shadow-card hover:border-[#D6D0C5] transition-all"
-          >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#FFF3EB] text-[#FF5E1A]">
-              <f.icon size={18} />
-            </span>
-            <h3 className="mt-4 text-sm font-bold text-[#1A1A1A] select-none">{f.title}</h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#666055] select-none">
-              {f.body}
-            </p>
-          </motion.div>
-        ))}
-      </section>
-
-      {/* Template Gallery */}
-      <section className="mt-16">
-        <div className="mb-5 flex items-end justify-between">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF5E1A] select-none">
-              Layout Selection
-            </p>
-            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#1A1A1A] select-none">
-              Professional ATS Templates
-            </h2>
+            <div className="tip" style={{ marginTop: 16 }}>💡 A professional email looks like name.surname@…</div>
+            <div className="foot">
+              <button type="button" className="btn ghost" onClick={() => reveal('templates')}>← Back</button>
+              <button type="button" className="btn" onClick={() => navigate('/new')}>Next: Experience →</button>
+            </div>
           </div>
-          <span className="hidden items-center gap-1.5 text-xs font-medium text-[#666055] sm:inline-flex select-none">
-            <Layers size={13} /> lossless data switching
-          </span>
+          <div className="canvas"><Paper bold {...data} /></div>
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {TEMPLATES.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={onStart}
-              className="flex flex-col text-left rounded-xl border border-[#E8E4DC] bg-white p-3.5 shadow-card hover:-translate-y-1 hover:border-[#FF5E1A]/60 transition-all"
-            >
-              <MiniPreview id={t.id} accentClass={t.grad} />
-              <div className="mt-3">
-                <p className="flex items-center gap-2 text-xs font-bold text-[#1A1A1A] select-none">
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: t.accent }}
-                  />
-                  {t.name}
-                </p>
-                <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[#666055] select-none">
-                  {t.description}
-                </p>
-              </div>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* Bottom CTA */}
-      <section className="mt-16 flex flex-col items-center gap-4 rounded-2xl border border-[#E8E4DC] bg-white p-8 text-center shadow-card sm:p-12">
-        <h2 className="max-w-md text-2xl font-extrabold text-[#1A1A1A] sm:text-3xl select-none">
-          Build a resume that passes the human &amp; robot test.
-        </h2>
-        <p className="max-w-md text-xs leading-relaxed text-[#666055] select-none">
-          Your data is stored locally in your browser. Vector PDF downloads
-          follow the strict [User_Name]-resume.pdf naming standard.
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Button
-            size="lg"
-            onClick={onStart}
-            className="!bg-[#FF5E1A] hover:!bg-[#E04D0E] !text-white"
-          >
-            Open Live Studio <ArrowRight size={15} />
-          </Button>
-          <Button
-            size="lg"
-            variant="ghost"
-            onClick={() => setImportOpen(true)}
-            className="border border-[#E5E2DC] bg-white text-[#1A1A1A] hover:border-[#FF5E1A] hover:bg-[#FFF3EB] hover:text-[#FF5E1A]"
-          >
-            <FileUp size={16} className="text-[#FF5E1A]" />
-            Import / Edit Existing CV
-          </Button>
-        </div>
-      </section>
-
-      <footer className="mt-12 text-center text-xs text-[#666055] select-none">
-        <p>
-          resume.io — High-End ATS Resume Studio. Powered by Impeccable Design
-          Principles.
-        </p>
-      </footer>
-
-      {/* Modals */}
-      <AboutCreatorModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
-      <ImportResumeModal
-        open={importOpen}
-        onClose={() => setImportOpen(false)}
-        onImportSuccess={handleImportSuccess}
-      />
-      <SavedResumesModal
-        open={historyOpen}
-        onClose={() => setHistoryOpen(false)}
-        onSelectResume={handleSelectResume}
-        onOpenImport={() => setImportOpen(true)}
-      />
+      </div>
     </div>
-  );
+  )
+}
+
+function Hello() {
+  const [name, setName] = useState('')
+  return (
+    <div className="hi">
+      <form
+        className="hello"
+        onSubmit={(e) => {
+          e.preventDefault()
+          const s = useResumeStore.getState()
+          if (name.trim() && !hasResumeData(s)) s.setBasic({ fullName: name.trim() })
+          navigate('/new')
+        }}
+      >
+        <p>
+          Hi, my name is <input value={name} onChange={(e) => setName(e.target.value)} placeholder="your name" aria-label="Your name" autoComplete="name" />
+          <br />and I'm ready for what's next.
+        </p>
+        <button className="btn big">Start my resume →</button>
+      </form>
+    </div>
+  )
+}
+
+
+export function Landing() {
+  return (
+    <Page>
+      {(openImport) => (
+        <>
+          <Hero onImport={openImport} />
+          <TemplateSection />
+        </>
+      )}
+    </Page>
+  )
 }
