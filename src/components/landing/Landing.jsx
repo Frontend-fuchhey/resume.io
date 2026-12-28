@@ -88,14 +88,60 @@ function Hello() {
   )
 }
 
-
 export function Landing() {
+  useEffect(() => reveal(window.location.hash.slice(1)), [])
   return (
     <Page>
       {(openImport) => (
         <>
           <Hero onImport={openImport} />
-          <TemplateSection />
+          <div className="strip" aria-hidden="true">
+            <div>
+              {[...STRIP, ...STRIP].map((t, i) => (
+                <div className="sheet" key={i}><TemplateThumb id={t.id} accent={t.accent} width={147} /></div>
+              ))}
+            </div>
+          </div>
+          <div className="wrap">
+            <div className="sec" id="how">
+              <h2>How to make a resume, <span className="cur">from blank to sent</span></h2>
+              <div className="route">
+                <svg viewBox="0 0 900 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 45C110-25 190-25 300 45S490 115 600 45S790-25 900 45" fill="none" stroke="#FFB28C" strokeWidth="3" strokeDasharray="3 10" strokeLinecap="round" /></svg>
+                <div>
+                  <div className="art"><div className="note-card">I led a team of six and lifted sign-ups by 38%<i /></div></div>
+                  <h3><span className="num">1</span>Say what you did</h3>
+                  <p>Answer plain questions, or upload the CV you already have.</p>
+                </div>
+                <div>
+                  <div className="art" aria-hidden="true">
+                    <div className="fan">
+                      {FAN.map(([id, accent]) => (
+                        <div className="sheet" key={id}><TemplateThumb id={id} accent={accent} width={109} /></div>
+                      ))}
+                    </div>
+                  </div>
+                  <h3><span className="num">2</span>Try on a look</h3>
+                  <p>Swap templates and colours. Your words stay put.</p>
+                </div>
+                <div>
+                  <div className="art" aria-hidden="true"><div className="file"><u /><u style={{ width: '70%' }} /><u /><b>PDF ↓</b></div></div>
+                  <h3><span className="num">3</span>Send it</h3>
+                  <p>A crisp PDF that people and hiring software can both read.</p>
+                </div>
+              </div>
+            </div>
+            <TemplateSection />
+            <EditorPreview />
+            <div className="sec faq">
+              <h2>Questions, <span className="cur">answered</span></h2>
+              <div>
+                {FAQ.map(([id, q, a], i) => (
+                  <details key={id} id={id} open={i === 0}><summary>{q}</summary><p>{a}</p></details>
+                ))}
+              </div>
+            </div>
+            <Hello />
+          </div>
         </>
       )}
     </Page>
