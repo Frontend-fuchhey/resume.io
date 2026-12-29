@@ -68,8 +68,30 @@ export function ResumesPage() {
                     <TemplateThumb id={r.data?.templateId} accent={r.data?.formatting?.accentColor} width={180} resume={r.data} />
                     <button type="button" onClick={() => open(r.id)} aria-label={`Open ${r.title}`} />
                   </div>
-                  <h2>{r.title}</h2>
-                  <small>Edited {new Date(r.updatedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</small>
+                  {renaming?.id === r.id ? (
+                    <form onSubmit={rename}>
+                      <input autoFocus value={renaming.title} onChange={(e) => setRenaming({ id: r.id, title: e.target.value })} onBlur={rename} onKeyDown={(e) => e.key === 'Escape' && setRenaming(null)} aria-label="Resume name" />
+                    </form>
+                  ) : (
+                    <h2>{r.title}</h2>
+                  )}
+                  <small>Edited {new Date(r.updatedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</small>
+                  <div className="acts">
+                    {deleting === r.id ? (
+                      <>
+                        Delete for good?
+                        <button type="button" className="danger" onClick={() => { remove(r.id); setDeleting(null); refresh(); toast(`Deleted "${r.title}"`) }}>Delete</button>
+                        <button type="button" autoFocus onClick={() => setDeleting(null)}>Keep</button>
+                      </>
+                    ) : (
+                      <>
+                        <button type="button" onClick={() => open(r.id)}>Open</button>
+                        <button type="button" onClick={() => setRenaming({ id: r.id, title: r.title })}>Rename</button>
+                        <button type="button" onClick={() => { duplicateResumeRecord(r.id); refresh() }}>Duplicate</button>
+                        <button type="button" className="danger" onClick={() => setDeleting(r.id)}>Delete</button>
+                      </>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
