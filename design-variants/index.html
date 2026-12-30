@@ -311,9 +311,43 @@ footer{padding:80px 0 90px;text-align:center}
 .draft:hover svg{animation:wave .6s ease-in-out}.draft:hover svg [class^=s]{animation-duration:.6s}
 @keyframes wave{25%{transform:rotate(-18deg)}70%{transform:rotate(14deg)}}
 
+/* ===== C · BENTO ===== */
+.c{background:#f6f2ec}
+.c .tiles{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:104px;gap:16px}
+.t{position:relative;overflow:hidden;padding:24px}
+.t.hero{grid-column:span 7;grid-row:span 5;background:var(--grad);color:#fff;border:0;padding:42px}
+.t.hero h1{font-size:clamp(36px,4.6vw,58px)}.t.hero .cur{color:#fff}
+.t.hero p{max-width:430px;line-height:1.75;font-size:14.5px;margin:18px 0 26px;color:#fff5ef}
+.t.hero .btn{background:#fff;color:var(--or);margin-right:8px}.t.hero .btn.ghost{background:#ffffff22;color:#fff;border-color:#ffffff66}
+.orb{position:absolute;border-radius:50%;background:#ffffff1f}
+.t.prev{grid-column:span 5;grid-row:span 5;display:flex;justify-content:center;align-items:flex-start;background:linear-gradient(180deg,#fff,#ffeee3);padding-top:30px}
+.t.prev .sheet{--z:1.05;rotate:-3deg;transition:.35s}.t.prev:hover .sheet{rotate:0deg;translate:0 -8px}
+.t.score{grid-column:span 3;grid-row:span 2}
+.t.temps{grid-column:span 6;grid-row:span 2;display:flex;align-items:center;gap:14px}.t.temps .sheet{--z:.32}
+.t.imp{grid-column:span 3;grid-row:span 2;padding:16px}.t.imp .drop{margin:0;height:100%;display:grid;place-content:center}
+.t h3{font-size:15px}.t p.m{font-size:11.5px;color:var(--mute);line-height:1.6;margin-top:4px}
+.big{letter-spacing:-.02em}.num{font:700 40px/1.1 Poppins;color:var(--or)}
+.c .ed{display:grid;grid-template-columns:74px 340px 1fr 232px;gap:14px;align-items:stretch}
+.dock{display:flex;flex-direction:column;gap:6px;align-items:center;padding:12px 8px}
+.dock button{width:58px;height:56px;border:0;border-radius:15px;background:none;font:600 9.5px Poppins;color:var(--mute);cursor:pointer}
+.dock button span{display:block;font-size:17px}.dock button.on{background:var(--grad);color:#fff}
+.acc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 16px;margin-bottom:10px}
+.acc summary{cursor:pointer;font-size:13px;font-weight:600}.acc[open]{border-color:#ffc4a3;box-shadow:0 0 0 4px #ff5e1a12}.acc .g2{margin-top:12px}
+.c .canvas{border-radius:22px;border:1px solid var(--line)}
+.c .tools{padding:18px;display:flex;flex-direction:column;gap:16px}
+
+@media(max-width:1000px){
+.a .win,.b .ed,.c .ed{grid-template-columns:1fr}.float{display:none}
+.bento>div,.t.hero,.t.prev,.t.score,.t.temps,.t.imp{grid-column:1/-1!important}
+.route{grid-template-columns:1fr}.route>svg,.scrawl{display:none}
+.b .top{height:auto;max-height:none}.b .sea{display:none}.b .top .nav a{color:var(--mute)}.b .copy{position:static;width:auto;padding:30px 24px}
+.show{position:static;width:auto;background:var(--sand);padding:30px 0 20px;display:flex;flex-direction:column;align-items:center}
+.c .tiles{grid-auto-rows:minmax(104px,auto)}
+}
+@media(max-width:1240px){.scrawl{display:none}.show{right:70px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.mark path{stroke-dashoffset:0}}
 </style>
 </head>
-<body>
 <body>
 <nav class="bar" role="tablist" aria-label="Design options">
   <button role="tab" aria-selected="false" data-v="a">A · Sunrise</button>
@@ -440,6 +474,48 @@ footer{padding:80px 0 90px;text-align:center}
     <nav aria-label="Project"><h4>Project</h4><a href="https://github.com/Frontend-fuchhey/resume.io" target="_blank" rel="noopener">GitHub</a><a>Privacy</a></nav>
   </div></div>
   <div class="wrap">
+  </div>
+</main>
+
+<!-- C -->
+<main class="variant c">
+  <div class="wrap">
+    <div class="nav"><b class="logo"><img src="logo.svg" alt="">Resume<i>Wave</i></b><span>Templates</span><span>My resumes</span><span>Import CV</span><a class="star" href="https://github.com/Frontend-fuchhey/resume.io" target="_blank" rel="noopener"><span aria-hidden="true">★</span> Star on GitHub</a><button class="btn">New resume +</button></div>
+    <div class="tiles">
+      <div class="card t hero">
+        <div class="orb" style="width:300px;height:300px;right:-90px;top:-110px"></div><div class="orb" style="width:180px;height:180px;right:90px;bottom:-100px"></div>
+        <h1>Make a resume<br>you're <span class="cur">proud to send.</span></h1>
+        <p>Clean templates, a live preview and gentle guidance from the first line to the final PDF.</p>
+        <button class="btn big">Start building →</button><button class="btn big ghost">See templates</button>
+      </div>
+      <div class="card t prev"><div class="sheet" data-r="side"></div><div class="float" style="right:16px;bottom:22px"><strong>✓ Fits on 1 page</strong>A4 · ready</div></div>
+      <div class="card t score lift"><div class="row"><div class="ring" style="width:72px;height:72px;font-size:19px">92</div><div><h3>ATS score</h3><p class="m">Fix tips before you apply</p></div></div></div>
+      <div class="card t temps lift"><div style="margin-right:auto"><h3>9 templates</h3><p class="m">Switch any time</p></div><div class="sheet" data-r="classic"></div><div class="sheet" data-r="modern"></div><div class="sheet" data-r="bold"></div></div>
+      <div class="card t imp lift"><div class="drop">↑ Import your CV<br><span style="font-weight:400">PDF or DOCX</span></div></div>
+    </div>
+    <div class="sec" data-tpl></div>
+    <div class="sec"><div class="label"><h2>A workspace that <span class="cur">stays out of your way</span></h2><p>Tools on the left, your page in the middle, design on the right.</p></div>
+      <div class="ed">
+        <div class="card dock"><button class="on"><span>✎</span>Content</button><button><span>▤</span>Layout</button><button><span>✦</span>Design</button><button><span>✓</span>ATS</button><button><span>▢</span>Saved</button></div>
+        <div>
+          <details class="acc" open name="c"><summary>👤 Personal details</summary><div data-form></div></details>
+          <details class="acc" name="c"><summary>📝 Summary</summary><div class="g2"><label class="full">About you<input value="Designer who turns knotty problems into calm products"></label></div></details>
+          <details class="acc" name="c"><summary>💼 Experience</summary><div class="g2"><label class="full">Job title<input value="Senior Designer"></label></div></details>
+          <details class="acc" name="c"><summary>🎓 Education</summary><div class="g2"><label class="full">School<input value="State University"></label></div></details>
+          <details class="acc" name="c"><summary>⚡ Skills</summary><div class="g2"><label class="full">Add a skill<input value="Figma"></label></div></details>
+          <div class="card" style="padding:14px 16px;border-radius:16px"><label>Profile completeness<div class="meter"><i style="width:82%"></i></div>82% · add one more achievement</label></div>
+        </div>
+        <div class="canvas"><div class="sheet" style="--z:1.12" data-r="side"></div></div>
+        <div class="card tools">
+          <div><label>Template</label><div class="seg" style="margin-top:7px"><button class="on">Modern</button><button>Classic</button></div></div>
+          <div><label style="margin-bottom:9px">Accent</label><div class="sw"><button style="--c:#FF5E1A" class="on" aria-label="Orange"></button><button style="--c:#244CEC" aria-label="Blue"></button><button style="--c:#1A1A1A" aria-label="Black"></button><button style="--c:#0f766e" aria-label="Teal"></button></div></div>
+          <div><label>Paper</label><div class="seg" style="margin-top:7px"><button class="on">A4</button><button>Letter</button></div></div>
+          <div class="tip">💡 Add numbers to your bullets: "Lifted sign-ups by 38%".</div>
+          <button class="btn" style="margin-top:auto;justify-content:center">Download PDF ↓</button>
+        </div>
+      </div>
+    </div>
+    <footer><div class="band"><h2>One good page changes things.</h2><p>Build yours today.</p><button class="btn big">Start building →</button></div></footer>
   </div>
 </main>
 
