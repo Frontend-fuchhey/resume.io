@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ResumeWave">
+  <defs>
+    <linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB36B"/><stop offset=".5" stop-color="#FF5E1A"/><stop offset="1" stop-color="#E8265E"/></linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
+    <linearGradient id="e" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#FF8A4C" stop-opacity=".9"/></linearGradient>
+    <clipPath id="c"><rect x="14" y="14" width="46" height="46" rx="14"/></clipPath>
+    <filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4.5"/></filter>
+  </defs>
+  <!-- solid tile behind -->
+  <rect id="t" x="4" y="4" width="40" height="40" rx="13" fill="url(#o)" transform="rotate(-8 24 24)"/>
+  <!-- frosted glass tile: soft tint, blurred copy of what is behind, bright edge -->
+  <g clip-path="url(#c)">
+    <rect x="14" y="14" width="46" height="46" fill="#FFD9C8"/>
+    <rect x="4" y="4" width="40" height="40" rx="13" fill="url(#o)" transform="rotate(-8 24 24)" filter="url(#b)"/>
+    <rect x="14" y="14" width="46" height="46" fill="url(#g)"/>
+  </g>
+  <rect x="14.75" y="14.75" width="44.500" height="44.500" rx="13.250" fill="none" stroke="url(#e)" stroke-width="1.5"/>
+  <path d="M23 29h15" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M23 43c4.500-9 9.500-9 14 0s9.500 9 14 0" fill="none" stroke="#1A1A1A" stroke-width="5" stroke-linecap="round"/>
+</svg>
