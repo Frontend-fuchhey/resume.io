@@ -519,5 +519,111 @@ footer{padding:80px 0 90px;text-align:center}
   </div>
 </main>
 
+<script>
+const $$ = (q, r = document) => r.querySelectorAll(q)
+const head = `<h4 data-n>Shrawan Karki</h4><div class="role" data-j>Frontend Developer &amp; UI/UX Designer</div><small>Morang, Nepal · shrawankarki.com.np · github.com/Frontend-fuchhey</small>`
+const profile = `<h5>Profile</h5><p>I design it, then I build it. I turn Figma frames into interfaces that are clean, fast and accessible.</p>`
+const work = `<h5>Experience</h5><p><b>Frontend Developer, Rato Topi IT Team</b><br>Aug 2026 – Present<br>• Built an OS-style portfolio with draggable, resizable windows.<br>• Made layouts work from desktop down to phone.</p><p style="margin-top:5px"><b>Freelance Developer</b> · 2025 – 2026<br>• Turned Figma prototypes into pixel-accurate interfaces.</p><h5>Projects</h5><p><b>NagarYojana</b>: what Biratnagar\u2019s wards are building<br><b>GarmentFlow</b>: ERP for garment makers</p>`
+const edu = `<h5>Education</h5><p><b>BSc (Hons) Computing</b>, Itahari International College · 2024 – Present</p>`
+const skills = `<h5>Skills</h5><div class="tags"><span>React</span><span>Next.js</span><span>TypeScript</span><span>Tailwind</span><span>Node.js</span><span>Supabase</span><span>Figma</span></div>`
+const resumes = {
+  modern: `<div class="pp">${head}${profile}${work}${edu}${skills}</div>`,
+  classic: `<div class="pp classic">${head}<div class="body">${profile}${work}${edu}${skills}</div></div>`,
+  side: `<div class="pp side"><aside><div class="av">SK</div><h5>Contact</h5><p>shrawankarki.com.np<br>Morang, Nepal</p>${skills}${edu}</aside><div class="main"><h4 data-n>Shrawan Karki</h4><div class="role" data-j>Frontend Developer</div>${profile}${work}</div></div>`,
+  bold: `<div class="pp bold"><header>${head}</header><div class="body">${profile}${work}${edu}${skills}</div></div>`,
+}
+// name, base layout, extra class, categories, note, badge
+const TPL = [
+  ['Modern', 'modern', '', 'ats simple', 'Clean and balanced', 'Popular', '#244CEC'],
+  ['Classic', 'classic', '', 'ats simple professional', 'Traditional one column', 'ATS safe', '#1A1A1A'],
+  ['Two-column', 'side', '', 'modern two', 'Sidebar for skills', '', '#0F766E'],
+  ['Bold header', 'bold', '', 'modern', 'Strong first impression', '', '#1F3A5F'],
+  ['Minimal', 'modern', 'minimal', 'simple ats', 'Lots of breathing room', 'New', '#57534E'],
+  ['Timeline', 'modern', 'line', 'modern', 'Career path at a glance', 'New', '#FF5E1A'],
+  ['Studio', 'side', 'dark', 'two modern', 'Colour sidebar', 'New', '#334155'],
+  ['Executive', 'classic', 'exec', 'professional', 'For senior roles', 'New', '#8B2942'],
+  ['Accent edge', 'modern', 'band-l', 'professional simple ats', 'A quiet touch of colour', '', '#2F6B3F'],
+]
+const CATS = [['all', 'All templates'], ['ats', 'ATS friendly'], ['simple', 'Simple'], ['modern', 'Modern'], ['professional', 'Professional'], ['two', 'Two-column']]
+const COLORS = [['Blue', '#244CEC'], ['Navy', '#1F3A5F'], ['Black', '#1A1A1A'], ['Teal', '#0F766E'], ['Burgundy', '#8B2942'], ['Orange', '#FF5E1A']]
+const art = (i) => resumes[TPL[i][1]].replace('class="pp', `style="--acc:${TPL[i][6]}" class="pp ${TPL[i][2]}`)
+const section = `<h2>Resume <span class="cur">templates</span></h2>
+<div class="tabs">${CATS.map(([k, n], i) => `<button data-cat="${k}" class="${i ? '' : 'on'}">${n}</button>`).join('')}</div>
+<div class="tgrid">${TPL.map(([n, , , cats, note, badge, own], i) => `<article class="tc" data-cats="${cats}">
+<div class="frame">${badge ? `<span class="badge">${badge}</span>` : ''}<div class="sheet">${art(i)}</div>
+<div class="over"><button class="btn" data-use="${i}">Use this template</button><button class="btn ghost" data-peek="${i}">Preview</button></div></div>
+<h3>${n}</h3><small>${note}</small>
+<div class="sw">${[...(COLORS.some(([, h]) => h === own) ? [] : [['Default', own]]), ...COLORS].map(([c, h]) => `<button style="--c:${h}" class="${h === own ? 'on' : ''}" data-acc="${h}" aria-label="${c}"></button>`).join('')}</div></article>`).join('')}</div>`
+$$('[data-tpl]').forEach((e) => (e.innerHTML = section))
+const dlg = document.body.appendChild(document.createElement('dialog'))
+document.addEventListener('click', (e) => {
+  const d = e.target.dataset
+  if (d.cat) {
+    const root = e.target.closest('[data-tpl]')
+    $$('.tabs button', root).forEach((b) => b.classList.toggle('on', b === e.target))
+    $$('.tc', root).forEach((c) => (c.hidden = d.cat !== 'all' && !c.dataset.cats.split(' ').includes(d.cat)))
+  }
+  if (d.acc) {
+    const card = e.target.closest('.tc')
+    card.querySelector('.pp').style.setProperty('--acc', d.acc)
+    $$('.sw button', card).forEach((b) => b.classList.toggle('on', b === e.target))
+  }
+  if (d.peek) {
+    dlg.innerHTML = `<div class="sheet">${e.target.closest('.tc').querySelector('.sheet').innerHTML}</div><div class="acts"><button class="btn" data-use="${d.peek}">Use this template</button><button class="btn ghost" data-close>Close</button></div>`
+    dlg.showModal()
+  }
+  if (d.close !== undefined) dlg.close()
+  if (d.use) { e.target.textContent = '✓ Selected'; setTimeout(() => { dlg.close(); e.target.textContent = 'Use this template' }, 900) }
+})
+$$('[data-r]').forEach((e) => (e.innerHTML = resumes[e.dataset.r]))
+$$('[data-form]').forEach((e) => (e.innerHTML = `<div class="g2"><label class="full">Full name<input data-name value="Shrawan Karki"></label><label class="full">Job title<input data-role value="Frontend Developer"></label><label>Website<input value="shrawankarki.com.np"></label><label>Location<input value="Morang, Nepal"></label></div>`))
+document.addEventListener('input', (e) => {
+  if (e.target.matches('[data-name]')) $$('[data-n]').forEach((n) => (n.textContent = e.target.value))
+  if (e.target.matches('[data-role]')) $$('[data-j]').forEach((n) => (n.textContent = e.target.value))
+})
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.side-nav button, .dock button, .seg button, .sw button:not([data-acc])')
+  if (b) { $$('button', b.parentElement).forEach((x) => x.classList.toggle('on', x === b)) }
+  if (e.target.textContent === 'Templates' || e.target.textContent === 'See templates') document.querySelector('.variant.on [data-tpl]').scrollIntoView()
+  const t = e.target.closest('[data-v]')
+  if (!t) return
+  $$('[data-v]').forEach((x) => x.setAttribute('aria-selected', x === t))
+  $$('.variant').forEach((v) => v.classList.toggle('on', v.classList.contains(t.dataset.v)))
+  scrollTo({ top: 0, behavior: 'instant' })
+})
+$$('.ba input').forEach((r) => {
+  const box = r.parentElement
+  const set = () => box.style.setProperty('--x', r.value + '%')
+  r.addEventListener('input', set)
+  let t = 0
+  const intro = setInterval(() => { r.value = 45 + Math.sin((t += 0.12)) * 30; set(); if (t > 6.28) clearInterval(intro) }, 40)
+  r.addEventListener('pointerdown', () => clearInterval(intro))
+})
+$$('.ai').forEach((f) => {
+  const box = f.querySelector('textarea')
+  $$('[data-say]', f).forEach((b) => b.addEventListener('click', () => { box.value = b.dataset.say; box.focus() }))
+  f.addEventListener('submit', (e) => { e.preventDefault(); f.querySelector('.ainote').textContent = 'Mock-up only: the AI is not connected yet.' })
+})
+// the AI box types example prompts until someone uses it
+const samples = ["I'm a product designer with 6 years in fintech…", 'I just graduated in computer science…', "I've taught for 5 years and want to move into product…"]
+$$('.ai textarea').forEach((box) => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  let i = 0, n = 0, dir = 1
+  const tick = () => {
+    let wait = 90
+    if (document.activeElement !== box && !box.value) {
+      n += dir
+      box.placeholder = samples[i].slice(0, n) + '|'
+      wait = dir > 0 ? 55 : 20
+      if (n >= samples[i].length) { dir = -1; wait = 1800 }
+      else if (n <= 0) { dir = 1; i = (i + 1) % samples.length; wait = 400 }
+    } else box.placeholder = 'Tell me about your work…'
+    setTimeout(tick, wait)
+  }
+  tick()
+})
+// template strip, listed twice so it loops without a gap
+$$('[data-strip]').forEach((e) => (e.innerHTML = TPL.map((_, i) => `<div class="sheet">${art(i)}</div>`).join('').repeat(2)))
+</script>
 </body>
 </html>
