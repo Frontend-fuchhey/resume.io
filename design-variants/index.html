@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ResumeWave | Free Resume Builder with ATS-Friendly Templates</title>
+<meta name="description" content="ResumeWave is a free online resume builder with ATS-friendly resume templates, live preview and PDF download. No sign-up needed.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ResumeWave | Free Resume Builder">
+<meta property="og:description" content="ResumeWave is a free online resume builder with ATS-friendly resume templates, live preview and PDF download. No sign-up needed.">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "ResumeWave", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "ResumeWave is a free online resume builder with ATS-friendly resume templates, live preview and PDF download. No sign-up needed."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is this resume builder free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. You can write, style and download your resume without paying or creating an account."}}, {"@type": "Question", "name": "Are the resume templates ATS friendly?", "acceptedAnswer": {"@type": "Answer", "text": "The single-column templates are built for applicant tracking systems: real text, standard headings and a simple reading order."}}, {"@type": "Question", "name": "How do I make a resume?", "acceptedAnswer": {"@type": "Answer", "text": "Add your details, work experience, education and skills, choose a template, then download the PDF. You can also upload an old CV and edit it."}}, {"@type": "Question", "name": "Where is my data stored?", "acceptedAnswer": {"@type": "Answer", "text": "In your own browser. Nothing is sent to a server unless you choose to use the AI draft feature, which is coming soon."}}, {"@type": "Question", "name": "What is the difference between a CV and a resume?", "acceptedAnswer": {"@type": "Answer", "text": "A resume is a short, targeted summary, usually one or two pages. A CV is a longer record of your whole career, common in academic work."}}]}]}</script>
+<link rel="icon" href="logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Courgette&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--or:#FF5E1A;--or2:#FF8A4C;--soft:#FFF3EB;--sand:#FBF9F5;--ink:#1A1A1A;--mute:#6b655c;--line:#EDE8DF;--grad:linear-gradient(135deg,#FF8A4C,#FF5E1A 55%,#F04A06)}
+html{scroll-behavior:smooth}
+body{font-family:Poppins,system-ui,sans-serif;background:var(--sand);color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.cur{font-family:Courgette,cursive;font-weight:400;color:var(--or)}
+.bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99;display:flex;gap:4px;background:#1a1a1af2;padding:5px;border-radius:99px;box-shadow:0 12px 30px #0004;white-space:nowrap}
+.bar button{font:600 12.5px Poppins;border:0;background:none;color:#ccc;padding:9px 17px;border-radius:99px;cursor:pointer}
+.bar button[aria-selected=true]{background:var(--or);color:#fff}
+.variant{display:none}.variant.on{display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+.nav{display:flex;align-items:center;gap:28px;height:74px;font-size:13px;font-weight:500;color:var(--mute);position:relative;z-index:5}
+.nav b{margin-right:auto;font:400 25px Courgette,cursive;color:var(--ink)}
+.nav b i{font-style:normal;color:var(--or)}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 13.5px Poppins;padding:12px 22px;border-radius:12px;border:1px solid transparent;background:var(--grad);color:#fff;cursor:pointer;box-shadow:0 8px 20px -6px #ff5e1a99,inset 0 1px 0 #fff5;transition:transform .2s,box-shadow .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 28px -8px #ff5e1aaa,inset 0 1px 0 #fff5}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line);box-shadow:0 2px 8px #0000000a}
+.btn.big{padding:16px 30px;font-size:15px;border-radius:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 1px 2px #0000000a,0 18px 40px -22px #6b3a1a40}
+.lift{transition:transform .25s,box-shadow .25s}.lift:hover{transform:translateY(-6px);box-shadow:0 30px 50px -24px #ff5e1a66}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;background:#fff;border:1px solid #ffd9c4;color:#c2410c;padding:7px 14px;border-radius:99px;box-shadow:0 4px 14px -6px #ff5e1a55}
+h1{font-weight:700;letter-spacing:-.035em;line-height:1.08}
+h2{font-size:34px;font-weight:700;letter-spacing:-.025em;text-align:center}
+.lead{font-size:15.5px;line-height:1.75;color:var(--mute)}
+.sec{padding:80px 0 0}
+input{width:100%;font:500 13px Poppins;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 13px;outline:0;transition:.2s}
+input:focus{border-color:var(--or);box-shadow:0 0 0 4px #ff5e1a22}
+label{display:block;font-size:11.5px;font-weight:600;color:var(--mute)}
+label input{margin-top:5px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+
+/* resume paper, drawn at 320x452 and scaled with --z */
+.sheet{width:calc(320px*var(--z,1));height:calc(452px*var(--z,1));position:relative;flex:none}
+.pp{width:320px;height:452px;transform:scale(var(--z,1));transform-origin:0 0;background:#fff;border-radius:6px;box-shadow:0 1px 3px #0002,0 24px 50px -20px #6b3a1a55;overflow:hidden;padding:24px;text-align:left;color:#222}
+.pp{--acc:var(--or)}.pp h4{font:700 19px Poppins}.pp .role{font:400 13px Courgette,cursive;color:var(--acc)}
+.pp small{display:block;font-size:7.6px;color:#777}
+.pp h5{font-size:8px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--acc);border-bottom:1.5px solid #f3ece6;margin:11px 0 6px;padding-bottom:3px}
+.pp p{font-size:7.8px;line-height:1.6;color:#444}
+.pp .tags span{display:inline-block;font-size:7.6px;background:color-mix(in srgb,var(--acc) 10%,#fff);color:var(--acc);padding:2px 7px;border-radius:9px;margin:0 3px 3px 0}
+.pp.classic{text-align:center}.pp.classic h5,.pp.classic .body{text-align:left}.pp.classic h5{color:#222;border-color:#222}
+.pp.side{padding:0;display:grid;grid-template-columns:104px 1fr}.pp.side aside{background:color-mix(in srgb,var(--acc) 9%,#fff);padding:20px 12px}.pp.side .main{padding:20px 16px}
+.pp.side .av{width:60px;height:60px;border-radius:50%;background:var(--acc);margin:0 auto 8px;color:#fff;display:grid;place-items:center;font:400 22px Courgette}
+.pp.bold{padding:0}.pp.bold header{background:var(--acc);color:#fff;padding:20px 24px}.pp.bold header .role{color:#fff}.pp.bold header small{color:#ffe3d3}.pp.bold .body{padding:4px 24px}
+
+/* more layouts */
+.pp.minimal{padding:34px 30px}.pp.minimal h4{font-weight:400;font-size:23px}.pp.minimal h5{border:0;color:#999}
+.pp.line h5{border:0;padding:0}.pp.line p,.pp.line .tags{border-left:2px solid var(--acc);padding-left:10px}
+.pp.band-l{border-left:14px solid var(--acc)}
+.pp.dark aside{background:var(--acc);color:#fff}.pp.dark aside p,.pp.dark aside h5{color:#fff;border-color:#fff6}.pp.dark aside .av{background:#fff;color:var(--acc)}.pp.dark aside .tags span{background:#ffffff2b;color:#fff}
+.pp.exec{text-align:center;border-top:8px solid var(--acc)}.pp.exec .body{text-align:left}.pp.exec h4{letter-spacing:.14em;text-transform:uppercase;font-size:17px}.pp.exec h5{text-align:center}
+
+/* template section */
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:24px 0 30px}
+.tabs button{font:600 12.5px Poppins;padding:10px 18px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--mute);cursor:pointer}
+.tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:30px 24px}
+.tc{text-align:center}.tc[hidden]{display:none}
+.tc .frame{position:relative;background:linear-gradient(180deg,#fff,#ffefe4);border:1px solid var(--line);border-radius:20px;padding:20px 0;display:flex;justify-content:center;overflow:hidden;transition:.25s;--z:.72}
+.tc:hover .frame{border-color:var(--or);box-shadow:0 26px 46px -24px #ff5e1a77;transform:translateY(-4px)}
+.tc .over{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:#1a1a1a55;opacity:0;transition:.25s}
+.tc .frame:hover .over,.tc .frame:focus-within .over{opacity:1}
+.tc .badge{position:absolute;top:12px;left:12px;font:600 10px Poppins;background:#fff;color:var(--or);border:1px solid #ffd9c4;border-radius:99px;padding:4px 10px;z-index:1}
+.tc h3{font-size:14px;margin:12px 0 2px}.tc small{font-size:11.5px;color:var(--mute);display:block}
+.tc .sw{justify-content:center;margin-top:9px}.tc .sw button{width:19px;height:19px}
+@media(hover:none){.tc .over{opacity:1;background:none;justify-content:flex-end;padding-bottom:30px}}
+dialog{margin:auto;border:0;border-radius:24px;padding:22px;box-shadow:0 40px 90px #0006;--z:1.35;max-height:96vh}
+dialog::backdrop{background:#1a1a1a99;backdrop-filter:blur(5px)}
+dialog .acts{display:flex;gap:10px;justify-content:center;margin-top:16px}
+
+/* floating info cards */
+.float{position:absolute;background:#ffffffee;backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:12px 16px;box-shadow:0 18px 36px -16px #6b3a1a55;font-size:11.5px;color:var(--mute);z-index:3;animation:bob 5s ease-in-out infinite;white-space:nowrap}
+.float strong{display:block;font-size:13px;color:var(--ink)}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.ring{width:46px;height:46px;border-radius:50%;background:radial-gradient(#fff 57%,transparent 58%),conic-gradient(var(--or) 92%,#f6ddd0 0);display:grid;place-items:center;font:700 13px Poppins;color:var(--ink);flex:none}
+.row{display:flex;align-items:center;gap:12px}
+
+/* app window */
+.win{overflow:hidden;text-align:left}
+.chrome{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line);font-size:12px;font-weight:600}
+.chrome .sp{margin-right:auto;color:var(--mute);font-weight:500}
+.chrome .btn{padding:8px 16px;font-size:12px}
+.sw{display:flex;gap:9px}.sw button{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;background:var(--c)}.sw button.on{box-shadow:0 0 0 2px var(--c)}
+.seg{display:flex;background:var(--sand);border:1px solid var(--line);border-radius:12px;padding:4px;gap:3px}
+.seg button{flex:1;font:600 11.5px Poppins;border:0;background:none;padding:8px 12px;border-radius:9px;cursor:pointer;color:var(--mute);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--or);box-shadow:0 2px 8px #0001}
+.side-nav button{display:flex;align-items:center;gap:12px;width:100%;font:500 13px Poppins;border:0;background:none;text-align:left;padding:11px 12px;border-radius:12px;cursor:pointer;color:var(--mute);margin-bottom:3px}
+.side-nav button b{width:28px;height:28px;border-radius:9px;background:var(--sand);display:grid;place-items:center;font-size:11px;flex:none}
+.side-nav button.on{background:var(--soft);color:var(--ink);font-weight:600}.side-nav button.on b{background:var(--grad);color:#fff}
+.meter{height:7px;border-radius:9px;background:#f4e6dd;overflow:hidden;margin:7px 0 3px}.meter i{display:block;height:100%;background:var(--grad)}
+.tip{background:var(--soft);border:1px dashed #ffc4a3;border-radius:14px;padding:12px 14px;font-size:11.5px;line-height:1.6;color:#9a3412}
+.canvas{background:var(--sand) radial-gradient(#e5ddd0 1px,transparent 1px) 0 0/18px 18px;display:flex;justify-content:center;align-items:flex-start;padding:28px}
+.label{margin:0 0 22px}.label p{text-align:center;color:var(--mute);font-size:14px;margin-top:6px}
+footer{padding:80px 0 90px;text-align:center}
+.band{background:var(--grad);border-radius:30px;color:#fff;padding:56px 30px;position:relative;overflow:hidden}
+.band:before,.band:after{content:"";position:absolute;width:320px;height:320px;border-radius:50%;border:42px solid #ffffff1c;left:-90px;top:-150px}.band:after{left:auto;top:auto;right:-80px;bottom:-190px}
+.band h2{margin-bottom:8px}.band .btn{background:#fff;color:var(--or);margin-top:20px;position:relative}
+
+</style>
+</head>
+<body>
+</body>
+</html>
