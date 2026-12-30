@@ -110,8 +110,338 @@ footer{padding:80px 0 90px;text-align:center}
 .band:before,.band:after{content:"";position:absolute;width:320px;height:320px;border-radius:50%;border:42px solid #ffffff1c;left:-90px;top:-150px}.band:after{left:auto;top:auto;right:-80px;bottom:-190px}
 .band h2{margin-bottom:8px}.band .btn{background:#fff;color:var(--or);margin-top:20px;position:relative}
 
+/* ===== A · SUNRISE ===== */
+.a{background:radial-gradient(900px 560px at 50% 80px,#ffd9c2 0,#ffece1 40%,transparent 72%),var(--sand)}
+.a .hero{text-align:center;padding-top:30px}
+.a h1{font-size:clamp(40px,5.6vw,68px);margin:20px auto 16px;max-width:880px}
+.a h1 .cur{position:relative;white-space:nowrap}
+.a h1 svg{position:absolute;left:0;bottom:-10px;width:100%;height:14px}
+.a .lead{max-width:560px;margin:0 auto 28px}
+.a .acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.a .stage{position:relative;margin-top:54px}
+.a .win{display:grid;grid-template-columns:210px 1fr 390px;grid-template-rows:auto 1fr}
+.a .chrome{grid-column:1/-1}
+.a .side-nav{padding:14px;border-right:1px solid var(--line)}
+.a .form{padding:24px}.a .form h3{font-size:19px;margin-bottom:2px}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:34px}
+.bento>div{padding:26px;overflow:hidden;position:relative;min-height:220px}
+.bento h3{font-size:17px;margin-bottom:6px}.bento p{font-size:12.5px;color:var(--mute);line-height:1.7}
+.drop{margin-top:16px;border:2px dashed #ffc4a3;background:var(--soft);border-radius:14px;padding:22px;text-align:center;font-size:12px;font-weight:600;color:#c2410c}
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:34px}
+.gal figure{background:linear-gradient(180deg,#fff,#fff6f0);padding:18px 0 14px;display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;font-weight:600;font-size:13px}
+
+/* ===== B · ORANGE WAVE ===== */
+.b{background:#fff}
+.b .top{position:relative;height:max(720px,100vh);max-height:860px;overflow:hidden}
+.b .sea{position:absolute;right:0;top:0;width:58%;height:100%}
+.b .sea path{animation:flow 14s linear infinite}
+.b .sea .back{animation-duration:22s;animation-direction:reverse;opacity:.28}
+@keyframes flow{to{transform:translateY(-400px)}}
+.b .top .nav{padding:0 40px}.b .top .nav a{color:#fff;font-weight:500;cursor:pointer}
+.b .copy{position:absolute;left:max(40px,calc(50% - 580px));top:170px;width:min(520px,43%);z-index:2}
+.b h1{font-size:clamp(40px,5.3vw,70px);margin-bottom:24px}
+.mark{position:relative;white-space:nowrap;z-index:0}
+.mark svg{position:absolute;left:-4%;bottom:2px;width:108%;height:42%;z-index:-1}
+.mark path{stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.1s .4s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.b .acts{display:flex;gap:22px;align-items:center;margin-top:34px;flex-wrap:wrap}
+.link{font:600 14px Poppins;background:none;border:0;border-bottom:2px solid var(--or);padding:2px 0;cursor:pointer;color:var(--ink)}
+.show{position:absolute;right:max(190px,13%);top:150px;z-index:2;width:360px}
+.ba{position:relative;width:360px;height:508px;rotate:1.5deg;--x:45%}
+.ba .sheet{--z:1.125;position:absolute;inset:0}
+.ba .old{position:absolute;inset:0;background:#FCFCFB;color:#55534F;font:400 8.6px/1.55 Poppins;padding:30px 26px;border-radius:6px;overflow:hidden;clip-path:inset(0 calc(100% - var(--x)) 0 0);text-align:left}
+.ba .old header{border-bottom:1px solid #D8D6D1;padding-bottom:9px}
+.ba .old h6{font:600 19px Poppins;color:#3B3A37}.ba .old header p{color:#8A8781;font-size:8px}
+.ba .old h5{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 8.6px Poppins;letter-spacing:.12em;text-transform:uppercase;color:#3B3A37;margin:12px 0 5px;padding-bottom:3px;border-bottom:1px solid #E6E4DF}
+.ba .old h5 em{font:500 7.6px Poppins;letter-spacing:0;text-transform:none;color:#B42318;background:#FEF0EE;border:1px solid #FBD5D0;border-radius:99px;padding:1px 7px;margin-right:auto}
+.ba .old .job{display:flex;justify-content:space-between;color:#3B3A37;margin-top:4px}.ba .old .job span{color:#8A8781}
+.ba .tag{position:absolute;top:10px;left:10px;z-index:1;font:600 9px Poppins;letter-spacing:.1em;text-transform:uppercase;background:#EDEBE7;color:#55534F;border-radius:99px;padding:3px 10px;pointer-events:none}
+.ba>.tag.after{left:auto;right:10px;background:var(--ink);color:#fff;clip-path:none}
+.ba .cut{position:absolute;top:-14px;bottom:-14px;left:var(--x);width:3px;margin-left:-1.5px;background:var(--ink);border-radius:3px;pointer-events:none}
+.ba .cut:after{content:"⇆";position:absolute;top:50%;left:50%;translate:-50% -50%;width:42px;height:42px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:18px;box-shadow:0 8px 20px #0005}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;padding:0;touch-action:pan-y}
+.ba:focus-within .cut:after{outline:3px solid #fff;outline-offset:2px}
+.drag{text-align:center;margin-top:24px;color:#fff;font:400 19px Courgette,cursive}
+.scrawl{position:absolute;font:400 18px/1.35 Courgette,cursive;color:#fff;width:150px;pointer-events:none}
+.scrawl svg{display:block;width:62px;height:34px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.route{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:40px;text-align:center}
+.route>svg{position:absolute;left:8%;top:52px;width:84%;height:90px;z-index:0}
+.route>div{position:relative;display:flex;flex-direction:column;align-items:center}
+.route .art{height:190px;display:grid;place-items:center;position:relative}
+.route h3{margin:16px 0 6px;font-size:18px}.route p{font-size:13px;color:var(--mute);line-height:1.7;max-width:270px}
+.route .num{font:400 30px Courgette;color:var(--or);margin-right:6px}
+.note-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;width:220px;text-align:left;box-shadow:0 22px 40px -22px #6b3a1a77;rotate:-4deg;font:400 16px/1.6 Courgette,cursive}
+.note-card i{display:inline-block;width:2px;height:17px;background:var(--or);vertical-align:-3px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.fan{display:flex;--z:.34}.fan .sheet{margin:0 -16px;transition:.3s}.fan .sheet:first-child{rotate:-9deg;translate:0 10px}.fan .sheet:last-child{rotate:9deg;translate:0 10px}
+.route>div:hover .fan .sheet{margin:0 2px;rotate:0deg}
+.file{width:124px;height:160px;background:#fff;border-radius:14px 40px 14px 14px;box-shadow:0 22px 40px -20px #6b3a1a77;border:1px solid var(--line);rotate:5deg;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;gap:8px}
+.file u{height:6px;border-radius:6px;background:#f1e8e1;text-decoration:none}.file b{background:var(--grad);color:#fff;border-radius:8px;padding:7px;font-size:13px;margin-top:8px}
+.hello{background:var(--grad);border-radius:34px;color:#fff;padding:66px 24px;position:relative;overflow:hidden}
+.hello p{font:400 clamp(28px,4vw,50px)/1.7 Courgette,cursive}
+.hello input{display:inline-block;width:min(330px,80vw);background:transparent;border:0;border-bottom:3px dashed #fff9;border-radius:0;color:#fff;font:400 1em Courgette,cursive;text-align:center;padding:0}
+.hello input::placeholder{color:#fff8}.hello input:focus{box-shadow:none;border-color:#fff}
+.hello .btn{background:#fff;color:var(--or);margin-top:26px}
+.b .rail{background:var(--soft);border-radius:30px;padding:44px 24px 30px;margin-top:34px;display:flex;justify-content:center;gap:28px;flex-wrap:wrap}
+.b .rail figure{display:flex;flex-direction:column;align-items:center;gap:12px;font-weight:600;font-size:13px;--z:.72}
+.b .stepper{display:flex;align-items:center;gap:8px;padding:16px 22px;border-bottom:1px solid var(--line);font-size:12px;font-weight:600;color:var(--mute);overflow:auto}
+.b .stepper span{display:flex;align-items:center;gap:8px;white-space:nowrap}.b .stepper span b{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:11px}
+.b .stepper span.done b{background:var(--or);border-color:var(--or);color:#fff}.b .stepper span.now{color:var(--ink)}.b .stepper span.now b{border-color:var(--or);color:var(--or);box-shadow:0 0 0 5px #ff5e1a22}
+.b .stepper i{flex:1;min-width:14px;height:2px;background:var(--line)}
+.b .ed{display:grid;grid-template-columns:1fr 1fr}
+.b .form{padding:30px}.b .form h3{font-size:23px}
+.b .canvas{background:var(--grad);position:relative}.b .canvas .sheet{--z:1.1}
+.b .foot{display:flex;justify-content:space-between;margin-top:22px}
+
+/* calm palette: ink and warm white lead, orange only accents */
+.b .top .nav a{color:var(--ink)}
+.b .drag{color:var(--mute)}.b .scrawl{color:var(--ink)}.b .scrawl svg{stroke:var(--or)}
+.b .show .pp,.b .canvas .pp{--acc:#244CEC}
+.pp.bold header small{color:#ffffffcc}
+.b .canvas{background:#EFEBE4}
+.b .tip{background:var(--sand);border-color:var(--line);color:var(--mute)}
+.b .route>svg path{stroke:#D6CDBF}
+.b .fan .sheet:nth-child(1) .pp{--acc:#1A1A1A}.b .fan .sheet:nth-child(2) .pp{--acc:#1F3A5F}.b .fan .sheet:nth-child(3) .pp{--acc:#0F766E}
+.b .file b{background:var(--ink)}
+.b .hello{background:var(--ink)}.b .hello .btn{background:var(--grad);color:#fff}.b .hello input{border-color:#FF5E1A}
+.b .tc .frame{background:#F2EFEA}.b .tc .frame:hover{border-color:var(--ink);box-shadow:0 26px 46px -26px #0006}
+.b .tc .badge{color:var(--ink);border-color:var(--line)}
+
+/* AI box in the hero; dark primary buttons */
+.b .btn:not(.ghost){background:var(--ink);box-shadow:0 10px 22px -10px #0009}
+.b .hello .btn{background:#fff;color:var(--ink)}
+.b .copy{top:112px}.b h1{font-size:clamp(38px,4.4vw,60px);margin-bottom:18px}
+.ai{margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 24px 48px -28px #6b3a1a66;transition:.2s}
+.ai:focus-within{border-color:var(--ink);box-shadow:0 28px 54px -26px #0005}
+.ai label{color:var(--ink);font-size:12.5px}.ai label span{color:var(--or)}
+.ai textarea{width:100%;border:0;outline:0;resize:none;font:400 14px/1.6 Poppins;color:var(--ink);margin:8px 0 10px;background:none}
+.airow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.airow button[data-say]{font:500 11.5px Poppins;color:var(--mute);background:var(--sand);border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
+.airow button[data-say]:hover{border-color:var(--ink);color:var(--ink)}
+.airow .btn{margin-left:auto;padding:10px 18px}
+.ainote{font-size:11.5px;color:var(--mute)}.ainote:not(:empty){margin-top:10px}
+.b .acts{margin-top:18px;gap:26px}
+
+/* logo and GitHub button */
+.nav .logo{display:flex;align-items:center;gap:10px;font:700 21px Poppins;letter-spacing:-.02em}
+.nav .logo img{width:36px;height:36px}.nav .logo i{font:400 24px Courgette,cursive;color:var(--or)}
+.star{display:inline-flex;align-items:center;gap:7px;font:600 12.5px Poppins;color:var(--ink);text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:99px;padding:9px 15px;white-space:nowrap}
+.star span{color:#F5A623;font-size:15px}.star:hover{border-color:var(--ink)}
+@media(max-width:700px){.nav>span,.nav>a:not(.star){display:none}}
+
+/* polish + search content */
+.b h1 .kw{display:flex;align-items:center;gap:12px;font:600 14px Poppins;letter-spacing:.02em;color:var(--mute);margin-bottom:14px}
+.b h1 .kw:before{content:"";width:34px;height:3px;border-radius:3px;background:var(--or)}
+.b .copy{top:100px}
+.ba:before{content:"";position:absolute;inset:0;background:#fff;border-radius:6px;box-shadow:0 20px 44px -22px #6b3a1a66;rotate:-6deg;translate:-22px 8px}
+.strip{overflow:hidden;padding:34px 0 26px;border-block:1px solid var(--line);background:var(--sand);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.strip>div{display:flex;width:max-content;animation:run 45s linear infinite;--z:.46}.strip:hover>div{animation-play-state:paused}
+.strip .sheet{margin-right:26px;transition:.3s}.strip .sheet:hover{translate:0 -10px}
+@keyframes run{to{translate:-50% 0}}
+.faq>div{max-width:760px;margin:28px auto 0}
+.faq details{border-bottom:1px solid var(--line);padding:18px 4px}
+.faq summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary:after{content:"+";color:var(--or);font-size:22px;line-height:1}.faq details[open] summary:after{content:"–"}
+.faq p{font-size:13.5px;line-height:1.75;color:var(--mute);margin-top:10px}
+.site{background:var(--ink);color:#bbb;padding:54px 0 96px;margin-top:80px;font-size:13px}
+.site .wrap{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px}
+.site .logo{display:flex;align-items:center;gap:10px;color:#fff;font:700 19px Poppins;margin-bottom:12px}.site .logo img{width:34px;border:1px solid #fff3;border-radius:9px}
+.site h4{color:#fff;font-size:13px;margin-bottom:12px}.site a{display:block;color:inherit;text-decoration:none;padding:4px 0;cursor:pointer}.site a:hover{color:#fff}
+.b footer:last-child{padding:0 0 70px}.b footer:last-child:empty{display:none}
+@supports (animation-timeline:view()){.b .sec{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 28%}@keyframes rise{from{opacity:0;translate:0 36px}}}
+@media(max-width:800px){.site .wrap{grid-template-columns:1fr 1fr}}
+
+/* hover states: menu, top buttons, kicker, start options */
+.b .top .nav>a:not(.star){position:relative;padding:8px 2px;transition:color .2s}
+.b .top .nav>a:not(.star):after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 8' preserveAspectRatio='none'%3E%3Cpath d='M2 6C18 1 42 1 58 4' fill='none' stroke='%23FF5E1A' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;clip-path:inset(0 100% 0 0);transition:clip-path .3s}
+.b .top .nav>a:not(.star):hover{color:var(--or)}.b .top .nav>a:not(.star):hover:after{clip-path:inset(0)}
+/* GitHub: two icons, stays light on hover */
+.b .star{gap:7px;padding:0;border:0;background:none;box-shadow:none}
+.b .star svg{width:23px;height:23px;transition:transform .3s}
+.b .star b{color:#F5A623;font-size:23px;line-height:1;transition:.4s cubic-bezier(.3,1.7,.5,1)}
+.b .star:hover{background:none;color:var(--ink);box-shadow:none;transform:none}
+.b .star:hover svg{transform:translateY(-3px)}.b .star:hover b{rotate:144deg;scale:1.3}
+/* Build my resume: transparent, same hover */
+.cta{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:10px;font:600 13px Poppins;color:var(--ink);background:transparent;border:1.5px solid var(--ink);border-radius:99px;padding:10px 20px;cursor:pointer;transition:transform .25s,box-shadow .25s,color .25s,border-color .25s}
+.cta i{font-style:normal;color:var(--or);transition:.3s}
+.cta:before{content:"";position:absolute;inset:-2px;z-index:-1;background:var(--grad);translate:0 102%;transition:translate .3s}
+.cta:hover{color:#fff;border-color:#FF5E1A;transform:translateY(-2px);box-shadow:0 14px 24px -12px #ff5e1acc}.cta:hover:before{translate:0}.cta:hover i{color:#fff;rotate:-45deg}
+/* "Free resume builder": stylish text, not a button */
+.b h1 .kw{display:block;width:max-content;font:400 25px/1.2 Courgette,cursive;letter-spacing:0;color:var(--or);margin-bottom:16px;rotate:-2deg}
+.b h1 .kw:before{display:none}
+.b h1 .kw svg{display:block;width:100%;height:9px}
+/* start options: a light line, not two big buttons */
+.ways{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:20px}
+.ways:before{content:"or";font:400 19px Courgette,cursive;color:var(--mute)}
+.way{display:inline-flex;align-items:center;gap:8px;font:600 13.5px Poppins;color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer}
+.way+.way{border-left:1px solid #D9D1C5;padding-left:16px}
+.way svg{width:18px;height:18px;color:var(--or);transition:transform .25s}
+.way span{background:linear-gradient(var(--or),var(--or)) left bottom/22px 2px no-repeat;padding-bottom:3px;transition:background-size .3s}
+.way small{display:none}
+.way i{font-style:normal;color:var(--mute);transition:.25s}
+.way:hover span{background-size:100% 2px}.way:hover svg{transform:translateY(-3px)}.way:hover i{color:var(--or);translate:4px 0}
+.cta:focus-visible,.way:focus-visible,.star:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+.b .copy{top:100px}
+
+/* fit a full page of real details */
+.pp{padding:20px 22px}.pp h5{margin:8px 0 4px}.pp p{font-size:7.5px;line-height:1.48}
+.pp.minimal{padding:22px 26px}.pp.side{padding:0}.pp.bold{padding:0}
+/* the glass mark needs no frame around it */
+.nav .logo img{width:40px;height:40px}.site .logo img{width:40px;border:0;border-radius:0}
+
+/* wave starts where the text column ends, so it never crosses the AI box */
+.b .top{--copy-end:calc(max(40px,50% - 580px) + min(520px,43%))}
+.b .sea{left:calc(var(--copy-end) + 8px);width:calc(100% - var(--copy-end) - 8px)}
+/* less orange around the slider and the headline */
+.b .scrawl svg{stroke:var(--mute)}
+.b h1 .kw{color:var(--mute)}.b h1 .kw svg{color:var(--or)}
+.b .ai label span{color:var(--ink)}
+.b .way svg{color:var(--mute)}.b .way:hover svg{color:var(--or)}
+.b .way span{background-image:linear-gradient(#D9D1C5,#D9D1C5)}.b .way:hover span{background-image:linear-gradient(var(--or),var(--or))}
+.nav>*{white-space:nowrap}
+@media(max-width:900px){.nav>span,.nav>a:not(.star){display:none}}
+
+/* Draft it: outline like "Build my resume", no fill on hover */
+.b .airow .btn.draft{position:relative;isolation:isolate;overflow:hidden;gap:7px;padding:6px 14px 6px 16px;font-size:12px;border-radius:99px;color:var(--ink);background:transparent;border:1.5px solid var(--ink);box-shadow:none}
+.b .airow .btn.draft:hover{background:transparent;color:var(--ink);transform:translateY(-2px);box-shadow:0 10px 18px -12px #0006}
+.draft svg{width:19px;height:19px;overflow:visible}
+.draft svg [class^=s]{fill:#F5A623;stroke:none;transform-box:fill-box;transform-origin:center;animation:twinkle 1.8s ease-in-out infinite}
+.draft svg .s2{animation-delay:.5s}.draft svg .s3{animation-delay:1s}
+@keyframes twinkle{50%{transform:scale(.55) rotate(45deg);opacity:.55}}
+.draft:hover svg{animation:wave .6s ease-in-out}.draft:hover svg [class^=s]{animation-duration:.6s}
+@keyframes wave{25%{transform:rotate(-18deg)}70%{transform:rotate(14deg)}}
+
 </style>
 </head>
 <body>
+<body>
+<nav class="bar" role="tablist" aria-label="Design options">
+  <button role="tab" aria-selected="false" data-v="a">A · Sunrise</button>
+  <button role="tab" aria-selected="true" data-v="b">B · Orange Wave</button>
+  <button role="tab" aria-selected="false" data-v="c">C · Bento</button>
+</nav>
+
+<!-- A -->
+<main class="variant a">
+  <div class="wrap">
+    <div class="nav"><b class="logo"><img src="logo.svg" alt="">Resume<i>Wave</i></b><span>Templates</span><span>My resumes</span><span>Import CV</span><a class="star" href="https://github.com/Frontend-fuchhey/resume.io" target="_blank" rel="noopener"><span aria-hidden="true">★</span> Star on GitHub</a><button class="btn">Build my resume</button></div>
+    <div class="hero">
+      <span class="pill">✦ Free to edit · Saved privately in your browser</span>
+      <h1>The resume that gets you <span class="cur">the interview<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10C80 2 210 2 297 8" fill="none" stroke="#FF5E1A" stroke-width="4" stroke-linecap="round"/></svg></span></h1>
+      <p class="lead">Fill in your story once. Watch it become a clean, professional page as you type, then download a sharp PDF.</p>
+      <div class="acts"><button class="btn big">Build my resume →</button><button class="btn big ghost">↑ Upload existing CV</button></div>
+      <div class="stage">
+        <div class="float" style="left:-34px;top:120px"><div class="row"><div class="ring">92</div><div><strong>ATS score</strong>Looking great</div></div></div>
+        <div class="float" style="right:-30px;top:-22px;animation-delay:-2s"><strong>✓ PDF ready</strong>Real, selectable text</div>
+        <div class="card win">
+          <div class="chrome"><span class="sp">Shrawan Karki – Frontend Developer · Saved</span><button class="btn ghost" style="padding:8px 14px;font-size:12px">Change template</button><button class="btn">Download PDF</button></div>
+          <div class="side-nav"><button class="on"><b>1</b>Personal</button><button><b>2</b>Summary</button><button><b>3</b>Experience</button><button><b>4</b>Education</button><button><b>5</b>Skills</button><button><b>6</b>Design</button></div>
+          <div class="form"><h3>Personal details</h3><p class="lead" style="font-size:12px;margin-bottom:16px">Recruiters see this first.</p><div data-form></div><div class="tip" style="margin-top:16px">💡 Use the job title from the advert you're applying to.</div></div>
+          <div class="canvas"><div class="sheet" style="--z:1.05" data-r="modern"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2>Everything you need, <span class="cur">nothing you don't</span></h2>
+      <div class="bento">
+        <div class="card lift" style="grid-column:span 3"><h3>Live preview</h3><p>Every keystroke appears on the page instantly. What you see is what you download.</p><div class="drop" style="border-style:solid">Shrawan Karki<span style="color:var(--or)">|</span></div></div>
+        <div class="card lift" style="grid-column:span 3"><h3>Bring your old CV</h3><p>Upload a PDF or Word file and keep going from where you left off.</p><div class="drop">↑ Drop PDF or DOCX here</div></div>
+        <div class="card lift" style="grid-column:span 2"><h3>ATS check</h3><p>Know what to fix before you apply.</p><div class="row" style="margin-top:22px"><div class="ring" style="width:84px;height:84px;font-size:22px">92</div><p><b>2 small tips</b><br>left to apply</p></div></div>
+        <div class="card lift" style="grid-column:span 2"><h3>Your colour, your font</h3><p>Change the look without retyping.</p><div class="sw" style="margin-top:28px"><button style="--c:#FF5E1A" class="on" aria-label="Orange"></button><button style="--c:#244CEC" aria-label="Blue"></button><button style="--c:#1A1A1A" aria-label="Black"></button><button style="--c:#0f766e" aria-label="Teal"></button></div></div>
+        <div class="card lift" style="grid-column:span 2;background:var(--grad);color:#fff;border:0"><h3>Private by default</h3><p style="color:#ffe9dd">Your details stay in this browser. No account needed.</p><div style="font-size:70px;position:absolute;right:20px;bottom:-4px;opacity:.35">🔒</div></div>
+      </div>
+    </div>
+    <div class="sec" data-tpl></div>
+    <footer><div class="band"><h2>Your next job starts with one page.</h2><p>It takes about ten minutes.</p><button class="btn big">Start now →</button></div></footer>
+  </div>
+</main>
+
+<!-- B -->
+<main class="variant b on">
+  <div class="top">
+    <svg class="sea" viewBox="0 0 700 800" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="og" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBF7F1"/><stop offset="1" stop-color="#F3ECE2"/></linearGradient></defs>
+      <path class="back" fill="#E9DFD2" d="M60 0C130 100 -10 300 60 400S130 700 60 800S-10 1100 60 1200S130 1500 60 1600H700V0Z"/>
+      <path fill="url(#og)" d="M110 0C40 100 180 300 110 400S40 700 110 800S180 1100 110 1200S40 1500 110 1600H700V0Z"/>
+      <path fill="none" stroke="#EAD8C9" stroke-width="2" vector-effect="non-scaling-stroke" d="M110 0C40 100 180 300 110 400S40 700 110 800S180 1100 110 1200S40 1500 110 1600"/>
+    </svg>
+    <div class="nav"><b class="logo"><img src="logo.svg" alt="">Resume<i>Wave</i></b><a>Templates</a><a>My resumes</a><a>Import CV</a><a class="star" href="https://github.com/Frontend-fuchhey/resume.io" target="_blank" rel="noopener" aria-label="Star on GitHub" title="Star on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><b aria-hidden="true">★</b></a><button class="cta">Build my resume <i aria-hidden="true">→</i></button></div>
+    <div class="copy">
+      <h1><span class="kw">Free resume builder<svg viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true"><path d="M3 7C40 2 80 2 110 5S170 9 197 3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span>Your experience deserves a <span class="cur mark">beautiful page.<svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M8 28C80 16 190 14 292 22" fill="none" stroke="#FFD9C4" stroke-width="20" stroke-linecap="round"/></svg></span></h1>
+      <p class="lead">Make an ATS-friendly resume online. We handle the type, spacing and order.</p>
+      <form class="ai">
+        <label for="aip"><span aria-hidden="true">✦</span> Tell AI about yourself, get a first draft</label>
+        <textarea id="aip" rows="2" placeholder="I'm a product designer with 6 years in fintech…"></textarea>
+        <div class="airow">
+          <button type="button" data-say="I just graduated in computer science and want my first developer job.">Fresh graduate</button>
+          <button type="button" data-say="I spent 5 years in teaching and want to move into product management.">Career change</button>
+          <button class="btn draft">Draft it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21L14 10" stroke-width="3.5"/><path class="s1" d="M17 0l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path class="s2" d="M6 1l1.3 3.2L10.500 5.500 7.3 6.8 6 10 4.7 6.8 1.500 5.500l3.2-1.3z"/><path class="s3" d="M20 14l1.2 2.8L24 18l-2.8 1.2L20 22l-1.2-2.8L16 18l2.8-1.2z"/></svg></button>
+        </div>
+        <p class="ainote" role="status"></p>
+      </form>
+      <div class="ways"><button type="button" class="way"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M12 10v7M8.500 13.500h7"/></svg><span><strong>Start from a blank page</strong><small>Fill it in yourself</small></span><i aria-hidden="true">→</i></button><button type="button" class="way"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span><strong>Bring your old CV</strong><small>PDF or Word</small></span><i aria-hidden="true">→</i></button></div>
+    </div>
+    <div class="show">
+      <div class="ba">
+        <div class="sheet" data-r="modern"></div>
+        <div class="old" aria-hidden="true">
+          <span class="tag">Before</span>
+          <header><h6>Shrawan Karki</h6><p>Morang, Nepal &nbsp;|&nbsp; shrawankarki.com.np</p></header>
+          <h5>Objective <em>too vague</em></h5>
+          <p>To obtain a challenging position in a reputed organisation where I can utilise my skills and knowledge for the growth of the organisation as well as myself.</p>
+          <h5>Work experience <em>no detail</em></h5>
+          <p class="job"><b>Frontend Developer</b><span>2026 – till date</span></p><p>Rato Topi. Responsible for frontend work, doing design and coding and other duties as assigned.</p>
+          <p class="job"><b>Freelancer</b><span>2025 – 2026</span></p><p>Was responsible for making websites for various clients as per their requirement.</p>
+          <h5>Education</h5>
+          <p class="job"><b>BSc Computing, IIC</b><span>running</span></p>
+          <p class="job"><b>+2 Science, Arniko College</b><span>passed</span></p>
+          <h5>Skills <em>unsorted list</em></h5>
+          <p>React, internet, Figma, MS Office, HTML, teamwork, CSS, hard working, Git, punctual, Node, quick learner</p>
+          <h5>Declaration <em>not needed</em></h5>
+          <p>I hereby declare that the above information is true to the best of my knowledge.</p>
+        </div>
+        <span class="tag after" aria-hidden="true">After</span>
+        <div class="cut"></div>
+        <input type="range" min="0" max="100" value="45" aria-label="Compare the old CV with the new resume">
+      </div>
+      <p class="drag">← drag to see the difference →</p>
+      <div class="scrawl" style="left:398px;top:6px">designs it, then builds it<svg viewBox="0 0 62 34"><path d="M58 4C50 26 30 30 6 20M15 17l-9 3 6 8"/></svg></div>
+      <div class="scrawl" style="left:398px;top:214px">real projects, named<svg viewBox="0 0 62 34"><path d="M58 4C50 26 30 30 6 20M15 17l-9 3 6 8"/></svg></div>
+      <div class="scrawl" style="left:398px;top:400px">skills a scanner can actually read<svg viewBox="0 0 62 34"><path d="M58 4C50 26 30 30 6 20M15 17l-9 3 6 8"/></svg></div>
+    </div>
+  </div>
+  <div class="strip" aria-hidden="true"><div data-strip></div></div>
+  <div class="wrap">
+    <div class="sec"><h2>How to make a resume, <span class="cur">from blank to sent</span></h2>
+      <div class="route">
+        <svg viewBox="0 0 900 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 45C110-25 190-25 300 45S490 115 600 45S790-25 900 45" fill="none" stroke="#FFB28C" stroke-width="3" stroke-dasharray="3 10" stroke-linecap="round"/></svg>
+        <div><div class="art"><div class="note-card">I led a team of six and lifted sign-ups by 38%<i></i></div></div><h3><span class="num">1</span>Say what you did</h3><p>Answer plain questions, or upload the CV you already have.</p></div>
+        <div><div class="art"><div class="fan"><div class="sheet" data-r="classic"></div><div class="sheet" data-r="bold"></div><div class="sheet" data-r="side"></div></div></div><h3><span class="num">2</span>Try on a look</h3><p>Swap templates and colours. Your words stay put.</p></div>
+        <div><div class="art"><div class="file"><u></u><u style="width:70%"></u><u></u><b>PDF ↓</b></div></div><h3><span class="num">3</span>Send it</h3><p>A crisp PDF that people and hiring software can both read.</p></div>
+      </div>
+    </div>
+    <div class="sec" data-tpl id="templates"></div>
+    <div class="sec"><div class="label"><h2>The <span class="cur">editor</span></h2><p>One clear step at a time, with your page beside you.</p></div>
+      <div class="card win">
+        <div class="stepper"><span class="done"><b>✓</b>Template</span><i></i><span class="now"><b>2</b>Personal</span><i></i><span><b>3</b>Experience</span><i></i><span><b>4</b>Education</span><i></i><span><b>5</b>Skills</span><i></i><span><b>6</b>Finish</span></div>
+        <div class="ed">
+          <div class="form"><h3>Let's start with <span class="cur">you</span></h3><p class="lead" style="font-size:12.5px;margin-bottom:18px">These go at the top of your resume.</p><div data-form></div><div class="tip" style="margin-top:16px">💡 A professional email looks like name.surname@…</div><div class="foot"><button class="btn ghost">← Back</button><button class="btn">Next: Experience →</button></div></div>
+          <div class="canvas"><div class="sheet" data-r="bold"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="sec faq"><h2>Questions, <span class="cur">answered</span></h2><div><details open><summary>Is this resume builder free?</summary><p>Yes. You can write, style and download your resume without paying or creating an account.</p></details><details><summary>Are the resume templates ATS friendly?</summary><p>The single-column templates are built for applicant tracking systems: real text, standard headings and a simple reading order.</p></details><details><summary>How do I make a resume?</summary><p>Add your details, work experience, education and skills, choose a template, then download the PDF. You can also upload an old CV and edit it.</p></details><details><summary>Where is my data stored?</summary><p>In your own browser. Nothing is sent to a server unless you choose to use the AI draft feature, which is coming soon.</p></details><details><summary>What is the difference between a CV and a resume?</summary><p>A resume is a short, targeted summary, usually one or two pages. A CV is a longer record of your whole career, common in academic work.</p></details></div></div>
+    <footer><div class="hello"><p>Hi, my name is <input data-name placeholder="your name" aria-label="Your name"><br>and I'm ready for what's next.</p><button class="btn big">Start my resume →</button></div></footer>
+  </div>
+  <div class="site"><div class="wrap">
+    <div><b class="logo"><img src="logo.svg" alt="">ResumeWave</b><p>The free resume builder that lets your work do the talking.</p></div>
+    <nav aria-label="Resume templates"><h4>Templates</h4><a>ATS resume templates</a><a>Simple resume templates</a><a>Professional resume templates</a></nav>
+    <nav aria-label="Guides"><h4>Guides</h4><a>How to write a resume</a><a>Resume for freshers</a><a>CV vs resume</a></nav>
+    <nav aria-label="Project"><h4>Project</h4><a href="https://github.com/Frontend-fuchhey/resume.io" target="_blank" rel="noopener">GitHub</a><a>Privacy</a></nav>
+  </div></div>
+  <div class="wrap">
+  </div>
+</main>
+
 </body>
 </html>
